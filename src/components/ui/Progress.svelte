@@ -1,6 +1,6 @@
 <script lang="ts">
   interface Props {
-    value?: number; // 0 to 100
+    value?: number;
     max?: number;
     variant?: "green" | "yellow" | "blue";
     class?: string;

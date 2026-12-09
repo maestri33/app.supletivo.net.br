@@ -71,7 +71,7 @@
       const postCompressErr = imageError(compressed);
       if (postCompressErr) throw new Error(postCompressErr);
 
-      // 1. Contract must be signed before selfie upload
+      // The contract must be signed before the selfie can be uploaded.
       try {
         await signContract(contractHash);
       } catch (signErr) {
@@ -85,7 +85,6 @@
         throw signErr;
       }
 
-      // 2. Upload selfie
       await postEnrollmentSelfie(compressed);
 
       const st = await getEnrollmentStatus().catch(() => null);

@@ -12,7 +12,6 @@
   xmlns="http://www.w3.org/2000/svg"
   aria-hidden="true"
 >
-  <!-- Moldura do Documento -->
   <rect
     x="2"
     y="4"
@@ -23,7 +22,6 @@
     stroke-width="1.8"
     stroke-linecap="round"
   />
-  <!-- Foto 3x4 do Aluno -->
   <rect
     x="4.5"
     y="7"
@@ -41,6 +39,5 @@
     stroke-width="1.2"
     stroke-linecap="round"
   />
-  <!-- Linhas de Dados do RG / CNH -->
   <path d="M12.5 8h6M12.5 11h6M12.5 14h4M5 16.5h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.75" />
 </svg>

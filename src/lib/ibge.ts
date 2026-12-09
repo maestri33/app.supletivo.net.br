@@ -1,8 +1,4 @@
-/**
- * IBGE Localidades — public API, CORS-enabled. Drives UF -> cidade selects so
- * birthplace never arrives as free text.
- * https://servicodados.ibge.gov.br/api/docs/localidades
- */
+/** Birthplace options come from the IBGE municipality list for the selected state. */
 const IBGE_BASE = "https://servicodados.ibge.gov.br/api/v1/localidades";
 import { fetchJsonWithDeadline } from "./deadline";
 const IBGE_TIMEOUT_MS = 8_000;

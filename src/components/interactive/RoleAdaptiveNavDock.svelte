@@ -161,7 +161,6 @@
       ];
     }
 
-    // STUDENT
     if (
       rawStatus === "lead" ||
       rawStatus === "payment_pending" ||
@@ -244,7 +243,6 @@
       ];
     }
 
-    // Default pre_enrolled onboarding steps
     const activeStep = cleanPath.endsWith("/address")
       ? "address"
       : cleanPath.endsWith("/education")

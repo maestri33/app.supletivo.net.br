@@ -1,7 +1,3 @@
-/**
- * Toast notification store — Supletivo
- * Universal, accessible notification engine using Svelte store.
- */
 import { writable } from "svelte/store";
 
 export interface ToastItem {

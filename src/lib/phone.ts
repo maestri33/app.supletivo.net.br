@@ -1,5 +1,5 @@
 /**
- * Brazilian phone helpers. App is BR-only — no country code (+55) anywhere.
+ * Brazilian phone helpers. App is BR-only: no country code (+55) anywhere.
  * Backend requires DDD + number: 10 digits (landline) or 11 digits (mobile).
  */
 

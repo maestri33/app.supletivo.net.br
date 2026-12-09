@@ -4,17 +4,11 @@ export interface CompressOptions {
   useWebWorker?: boolean;
 }
 
-/**
- * Comprime uma imagem no navegador antes do upload usando APIs nativas (canvas + createImageBitmap).
- * 0 dependências externas.
- */
 export async function compressImage(file: File, options: CompressOptions = {}): Promise<File> {
-  // Se não for imagem ou não estiver no navegador, retorna original
   if (typeof window === "undefined" || !file.type.startsWith("image/")) {
     return file;
   }
 
-  // Se já for pequena (< 400KB), não precisa recomprimir
   if (file.size < 400 * 1024) {
     return file;
   }

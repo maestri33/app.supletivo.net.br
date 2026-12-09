@@ -8,7 +8,6 @@
 
 <div class="relative inline-flex items-center justify-center {className}" aria-hidden="true">
   {#if !copied}
-    <!-- Ícone de Duas Pranchetas (Copiar) -->
     <svg
       class="size-full transition-transform duration-200"
       viewBox="0 0 24 24"
@@ -22,7 +21,6 @@
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </svg>
   {:else}
-    <!-- Ícone de Checkmark Ativo com Pulso -->
     <svg
       class="size-full text-emerald-400 animate-[stamp_0.35s_cubic-bezier(0.18,0.89,0.32,1.28)_forwards]"
       viewBox="0 0 24 24"

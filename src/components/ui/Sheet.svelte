@@ -40,18 +40,15 @@
     aria-describedby={description ? "sheet-desc" : undefined}
     class="fixed inset-0 z-50 flex bg-black/80 backdrop-blur-md transition-opacity duration-200 animate-in fade-in {side === 'bottom' ? 'items-end sm:items-center justify-center' : 'items-stretch justify-end'}"
   >
-    <!-- Backdrop Click -->
     <div
       class="fixed inset-0 -z-10"
       onclick={onClose}
       aria-hidden="true"
     ></div>
 
-    <!-- Sheet Panel -->
     <div
       class="w-full bg-[var(--ink-soft)] text-white shadow-2xl border border-white/15 backdrop-blur-2xl overflow-y-auto max-h-[90vh] sm:max-h-[85vh] transition-transform duration-300 ease-out {side === 'bottom' ? 'rounded-t-3xl sm:rounded-3xl max-w-lg p-6 sm:p-8 animate-in slide-in-from-bottom' : 'max-w-md h-full p-6 sm:p-8 animate-in slide-in-from-right'}"
     >
-      <!-- Mobile Drag Handle -->
       {#if side === "bottom"}
         <div class="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-6 sm:hidden" aria-hidden="true"></div>
       {/if}

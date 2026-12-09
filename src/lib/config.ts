@@ -1,7 +1,4 @@
-/**
- * API base URL for client requests. Empty string = same-origin (`/api/*`),
- * which is handled by Astro SSR and Cloudflare Worker proxying to api.supletivo.net.br.
- */
+/** An empty base URL routes client requests through the same-origin API proxy. */
 export const API_BASE_URL =
   (typeof process !== "undefined" && (process.env?.PUBLIC_API_BASE_URL || process.env?.NEXT_PUBLIC_API_BASE_URL)) ||
   (import.meta.env && (import.meta.env.PUBLIC_API_BASE_URL || import.meta.env.NEXT_PUBLIC_API_BASE_URL)) ||
