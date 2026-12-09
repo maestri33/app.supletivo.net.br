@@ -146,7 +146,7 @@
   {#if notFound}
     <div role="alert" class="mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 text-center">
       Não encontramos um cadastro vinculado a este número.
-      <a href="https://supletivo.net.br" class="underline font-bold text-white block mt-1">
+      <a href="https://supletivo.net.br" class="underline font-bold text-white flex min-h-11 items-center justify-center mt-1">
         Conheça o curso e inicie sua inscrição →
       </a>
     </div>
