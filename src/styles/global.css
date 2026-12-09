@@ -84,6 +84,16 @@
   --color-brand-blue-bg: var(--info-bg);
 }
 
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
 html {
   min-height: 100%;
   overflow-x: hidden;

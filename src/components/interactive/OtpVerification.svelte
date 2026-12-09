@@ -25,6 +25,7 @@
   let otpInputRef = $state<ReturnType<typeof InputOtp> | null>(null);
   let busy = $state(false);
   let errorMessage = $state<string | null>(null);
+  let codeError = $state(false);
   let errorCode = $state("");
   let isErrorDialogOpen = $state(false);
   let resendCooldown = $state(60);
@@ -104,6 +105,7 @@
 
     busy = true;
     errorMessage = null;
+    codeError = false;
 
     try {
       const tokens = await loginOtp(phone, code, "whatsapp");
@@ -132,6 +134,7 @@
     } catch (err: unknown) {
       errorMessage = getErrorMessage(err);
       errorCode = err instanceof ApiError ? err.code || "" : "";
+      codeError = ["OTP_INVALID", "OTP_EXPIRED"].includes(errorCode) || /incorreto|expirado/i.test(errorMessage);
       isErrorDialogOpen = true;
       code = "";
       otpInputRef?.clear();
@@ -144,6 +147,7 @@
     if (resendCooldown > 0 || busy || !phone) return;
     busy = true;
     errorMessage = null;
+    codeError = false;
 
     try {
       await sendOtp(phone, "whatsapp");
@@ -192,7 +196,7 @@
     </p>
     <div class="mt-1 flex items-center justify-center gap-2">
       <span class="font-mono font-bold text-emerald-300 text-sm">{formatDisplayPhone(phone)}</span>
-      <a href={`/?trocar=1&tel=${encodeURIComponent(phone)}`} class="text-xs text-white/40 hover:text-white underline">
+      <a href={`/?trocar=1&tel=${encodeURIComponent(phone)}`} class="inline-flex min-h-11 min-w-11 items-center justify-center text-xs text-white/70 hover:text-white underline">
         Trocar
       </a>
     </div>
@@ -201,12 +205,21 @@
   <div class="space-y-6">
     <InputOtp
       bind:this={otpInputRef}
-      bind:value={code}
+      bind:value={() => code, (next) => {
+        code = next;
+        if (next) {
+          errorMessage = null;
+          codeError = false;
+        }
+      }}
       length={6}
-      disabled={busy}
-      error={isErrorDialogOpen || !!errorMessage}
+      readonly={busy}
+      error={codeError}
+      errorDescriptionId="otp-error"
       oncomplete={() => { void submitCode(); }}
     />
+
+    <p id="otp-error" role="alert" class="text-center text-sm text-red-200 empty:hidden">{errorMessage ?? ""}</p>
 
     <ErrorDialog
       isOpen={isErrorDialogOpen}
@@ -252,7 +265,7 @@
         type="button"
         onclick={handleResend}
         disabled={busy}
-        class="text-xs font-bold text-yellow hover:underline cursor-pointer"
+        class="inline-flex min-h-11 items-center justify-center text-xs font-bold text-yellow hover:underline cursor-pointer"
       >
         Reenviar código via WhatsApp 💬
       </button>
@@ -263,7 +276,7 @@
       onclick={() => { isRecoveryOpen = true; }}
       data-testid="contact-recovery-trigger"
       data-hydrated={mounted}
-      class="text-xs text-white/50 hover:text-white transition underline cursor-pointer"
+      class="inline-flex min-h-11 items-center justify-center text-xs text-white/50 hover:text-white transition underline cursor-pointer"
     >
       Não tenho mais acesso a este número
     </button>

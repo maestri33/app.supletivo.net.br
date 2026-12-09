@@ -31,6 +31,8 @@ async function typePhone(page: Page, digits: string) {
   await expect(phoneInput).toBeVisible();
   await expect(phoneInput).toHaveAttribute("data-hydrated", "true");
   await phoneInput.fill(digits);
+  await expect(page.getByRole("status")).toContainText("Número completo");
+  await phoneInput.press("Enter");
 }
 
 test.describe("issue #33 · auth check contract", () => {
@@ -116,7 +118,14 @@ test.describe("issue #33 · auth check contract", () => {
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("WhatsApp Não Localizado");
-    await expect(dialog.getByRole("button", { name: "Corrigir Telefone" })).toBeVisible();
+    const confirm = dialog.getByRole("button", { name: "Corrigir Telefone" });
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Fechar" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#phone")).toBeFocused();
     expect(new URL(page.url()).pathname).toBe("/");
     await expect(page.getByText("Não encontramos um cadastro vinculado a este número.")).toHaveCount(0);
   });

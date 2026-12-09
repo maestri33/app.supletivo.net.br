@@ -27,15 +27,37 @@
     children,
   }: Props = $props();
 
-  function handleKeyDown(e: KeyboardEvent) {
-    if (!isOpen || loading) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      if (onCancel) {
-        onCancel();
-      } else {
-        onConfirm();
-      }
+  const dialogId = $props.id();
+
+  function openDialog(dialog: HTMLDialogElement) {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialog.showModal();
+    dialog.querySelector<HTMLButtonElement>("[data-confirm]:enabled")?.focus();
+    return () => {
+      dialog.close();
+      // The dialog node is removed from the DOM first, so the browser cannot restore focus itself.
+      queueMicrotask(() => {
+        if (opener?.isConnected && document.activeElement === document.body) opener.focus();
+      });
+    };
+  }
+
+  function handleCancel(event: Event) {
+    event.preventDefault();
+    if (!loading) (onCancel ?? onConfirm)();
+  }
+
+  function keepFocus(event: KeyboardEvent) {
+    if (event.key !== "Tab") return;
+    const dialog = event.currentTarget as HTMLDialogElement;
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
+      'button, a[href], input, textarea, select, [tabindex]'
+    )).filter((el) => el.tabIndex >= 0 && !el.matches(":disabled") && el.getClientRects().length);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!first || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
     }
   }
 
@@ -71,15 +93,16 @@
   };
 </script>
 
-<svelte:window onkeydown={handleKeyDown} />
-
 {#if isOpen}
-  <div
+  <dialog
+    {@attach openDialog}
+    oncancel={handleCancel}
+    onkeydown={keepFocus}
     role="alertdialog"
     aria-modal="true"
-    aria-labelledby="alert-dialog-title"
-    aria-describedby="alert-dialog-desc"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150"
+    aria-labelledby="{dialogId}-title"
+    aria-describedby="{dialogId}-desc"
+    class="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none border-0 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150"
   >
     <div
       class="w-full max-w-md rounded-2xl border border-white/20 bg-[var(--ink-soft)] text-white shadow-2xl p-6 sm:p-7 flex flex-col gap-5 backdrop-blur-2xl animate-in zoom-in-95 duration-150"
@@ -109,10 +132,10 @@
         </div>
 
         <div class="flex flex-col gap-1.5 flex-1">
-          <h2 id="alert-dialog-title" class="text-base sm:text-lg font-bold font-sans text-white leading-snug">
+          <h2 id="{dialogId}-title" class="text-base sm:text-lg font-bold font-sans text-white leading-snug">
             {title}
           </h2>
-          <p id="alert-dialog-desc" class="text-xs sm:text-sm text-white/70 leading-relaxed font-sans">
+          <p id="{dialogId}-desc" class="text-xs sm:text-sm text-white/70 leading-relaxed font-sans">
             {description}
           </p>
         </div>
@@ -139,6 +162,7 @@
         <button
           type="button"
           disabled={loading}
+          data-confirm
           onclick={onConfirm}
           class="min-h-[48px] px-5 rounded-xl text-xs sm:text-sm font-bold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 {confirmColors[variant]}"
         >
@@ -151,5 +175,5 @@
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 {/if}

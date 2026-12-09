@@ -11,7 +11,7 @@ test.describe("Autenticação Canônica do Aluno na Raiz (Login Universal)", () 
     });
   });
 
-  test("deve renderizar a raiz / com design system canônico e fluxo zero-button", async ({ page }) => {
+  test("shows the formatted phone number and a submit button", async ({ page }) => {
     await page.goto("/");
 
     // Verifica presença do container de login e título unificado na raiz
@@ -24,8 +24,7 @@ test.describe("Autenticação Canônica do Aluno na Raiz (Login Universal)", () 
     await input.fill("11987654321");
     await expect(input).toHaveValue("(11) 98765-4321");
 
-    // Em fluxo zero-button, não existe botão de submit manual
-    await expect(page.locator("button[type='submit']")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Continuar" })).toBeEnabled();
   });
 
   test("deve redirecionar /autenticacao/otp para a raiz / se não houver dados de sessão", async ({ page }) => {

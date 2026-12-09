@@ -668,13 +668,20 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Código Incorreto");
 
-    await dialog.getByRole("button", { name: "Digitar Novamente" }).click();
+    const retry = dialog.getByRole("button", { name: "Digitar Novamente" });
+    await expect(retry).toBeFocused();
+    await retry.press("Enter");
     await expect(dialog).toHaveCount(0);
 
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.locator(`#otp-${i}`)).toHaveValue("");
+      const digit = page.locator(`#otp-${i}`);
+      await expect(digit).toHaveValue("");
+      await expect(digit).toHaveAttribute("aria-invalid", "true");
+      await expect(digit).toHaveAccessibleDescription("Código incorreto");
     }
     await expect(page.locator("#otp-0")).toBeFocused();
+    await page.keyboard.type("1");
+    await expect(page.locator("#otp-0")).toHaveAttribute("aria-invalid", "false");
     expect(pageErrors).toEqual([]);
   });
 

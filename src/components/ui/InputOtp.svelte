@@ -7,6 +7,8 @@
     length?: number;
     disabled?: boolean;
     error?: boolean;
+    errorDescriptionId?: string;
+    readonly?: boolean;
     oncomplete?: (code: string) => void;
     idPrefix?: string;
   }
@@ -16,6 +18,8 @@
     length = 6,
     disabled = false,
     error = false,
+    errorDescriptionId,
+    readonly = false,
     oncomplete,
     idPrefix = "otp",
   }: Props = $props();
@@ -95,6 +99,7 @@
   }
 
   function handleKeyDown(idx: number, e: KeyboardEvent) {
+    if (readonly) return;
     if (e.key === "Backspace") {
       if (!digits[idx] && idx > 0) {
         const nextDigits = [...digits];
@@ -115,6 +120,7 @@
 
   function handlePaste(e: ClipboardEvent) {
     e.preventDefault();
+    if (readonly || disabled) return;
     const pasted = e.clipboardData?.getData("text") || "";
     const clean = cleanOtpInput(pasted, length);
     if (!clean) return;
@@ -140,7 +146,7 @@
   aria-label="Código de verificação de {length} dígitos"
   onpaste={handlePaste}
 >
-  <div class="flex items-center gap-1.5 sm:gap-2">
+  <div class="flex min-w-0 items-center gap-1 sm:gap-2">
     {#each [0, 1, 2] as i (i)}
       <input
         id="{idPrefix}-{i}"
@@ -153,9 +159,13 @@
         oninput={(e) => handleInput(i, e)}
         onkeydown={(e) => handleKeyDown(i, e)}
         {disabled}
+        {readonly}
+        aria-busy={readonly}
+        aria-invalid={error}
+        aria-describedby={error ? errorDescriptionId : undefined}
         data-hydrated={mounted}
         aria-label="Dígito {i + 1} de {length}"
-        class="size-12 sm:size-14 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl bg-white/5 border {error ? 'border-red-500/70 text-red-200 focus:ring-red-500/30' : 'border-white/20 text-white focus:border-yellow focus:ring-yellow/30'} focus:ring-2 focus:outline-none transition-all duration-150 shadow-inner {disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}"
+        class="size-12 min-w-0 sm:size-14 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl bg-white/5 border {error ? 'border-red-500/70 text-red-200 focus:ring-red-500/30' : 'border-white/20 text-white focus:border-yellow focus:ring-yellow/30'} focus:ring-2 focus:outline-none transition-all duration-150 shadow-inner {disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}"
       />
     {/each}
   </div>
@@ -164,7 +174,7 @@
     –
   </div>
 
-  <div class="flex items-center gap-1.5 sm:gap-2">
+  <div class="flex min-w-0 items-center gap-1 sm:gap-2">
     {#each [3, 4, 5] as i (i)}
       <input
         id="{idPrefix}-{i}"
@@ -177,9 +187,13 @@
         oninput={(e) => handleInput(i, e)}
         onkeydown={(e) => handleKeyDown(i, e)}
         {disabled}
+        {readonly}
+        aria-busy={readonly}
+        aria-invalid={error}
+        aria-describedby={error ? errorDescriptionId : undefined}
         data-hydrated={mounted}
         aria-label="Dígito {i + 1} de {length}"
-        class="size-12 sm:size-14 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl bg-white/5 border {error ? 'border-red-500/70 text-red-200 focus:ring-red-500/30' : 'border-white/20 text-white focus:border-yellow focus:ring-yellow/30'} focus:ring-2 focus:outline-none transition-all duration-150 shadow-inner {disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}"
+        class="size-12 min-w-0 sm:size-14 text-center text-xl sm:text-2xl font-bold font-mono rounded-xl bg-white/5 border {error ? 'border-red-500/70 text-red-200 focus:ring-red-500/30' : 'border-white/20 text-white focus:border-yellow focus:ring-yellow/30'} focus:ring-2 focus:outline-none transition-all duration-150 shadow-inner {disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}"
       />
     {/each}
   </div>
