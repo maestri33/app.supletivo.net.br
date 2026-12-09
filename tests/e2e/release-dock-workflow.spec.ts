@@ -1,6 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 
-async function stubPreEnrolledPendingSiga(page: Page, substatus = "pending_siga") {
+async function stubPreEnrolledPendingSiga(
+  page: Page,
+  substatus = "pending_siga",
+  payment: Record<string, unknown> = {},
+) {
   await page.addInitScript(() => {
     localStorage.setItem(
       "supletivo.login",
@@ -66,6 +70,7 @@ async function stubPreEnrolledPendingSiga(page: Page, substatus = "pending_siga"
         status: "paid",
         paid_at: Date.now(),
         receipt_url: "https://pay.infinitepay.io/receipt/demo",
+        ...payment,
       },
     }),
   );
@@ -81,7 +86,7 @@ test("dock acompanha status pending_siga na central de matrícula", async ({ pag
 
   await expect(page.getByRole("heading", { name: "Central de documentos da matrícula" })).toBeVisible();
   await expect(page.getByText("Documentação inicial concluída")).toBeVisible();
-  await expect(page.getByText(/Taxa de matrícula:\s*999\.00/)).toBeVisible();
+  await expect(page.getByText(/Taxa de matrícula:\s*R\$\s*999,00\s*\(Confirmada\)/)).toBeVisible();
 
   const dock = page.getByRole("navigation", { name: "Navegação principal do student" });
   await expect(dock.getByRole("link", { name: "Acompanhamento", exact: true })).toBeVisible();
@@ -103,6 +108,36 @@ test("dock acompanha status pending_siga na central de matrícula", async ({ pag
     "page",
   );
   await expect(dock.getByText("Selfie", { exact: true })).toHaveCount(0);
+});
+
+const UNPAID_FEE_LINES = [
+  { status: "pending", line: /^Taxa de matrícula:\s*R\$\s*1,00\s*\(Pendente\)\s*$/ },
+  { status: "failed", line: /^Taxa de matrícula:\s*R\$\s*1,00\s*\(Falhou\)\s*$/ },
+  { status: "refunded", line: /^Taxa de matrícula:\s*R\$\s*1,00\s*\(Estornada\)\s*$/ },
+];
+
+for (const { status, line } of UNPAID_FEE_LINES) {
+  test(`taxa de matrícula ${status} aparece em reais e com rótulo em português`, async ({ page }) => {
+    await stubPreEnrolledPendingSiga(page, "pending_siga", { amount: "1.00", status, paid_at: null, receipt_url: null });
+    await page.goto("/student/enrollment");
+
+    const fee = page.locator("span", { hasText: "Taxa de matrícula" });
+    await expect(fee).toHaveText(line);
+    await expect(fee).not.toContainText(status);
+  });
+}
+
+test("taxa de matrícula sem amount usa amount_cents e não mostra código interno", async ({ page }) => {
+  await stubPreEnrolledPendingSiga(page, "pending_siga", {
+    amount: null,
+    amount_cents: 123456,
+    status: "internal_code_x",
+    paid_at: null,
+  });
+  await page.goto("/student/enrollment");
+
+  const fee = page.locator("span", { hasText: "Taxa de matrícula" });
+  await expect(fee).toHaveText(/^Taxa de matrícula:\s*R\$\s*1\.234,56\s*$/);
 });
 
 test("rota documental /selfie mantém wizard durante pending_siga", async ({ page }) => {
