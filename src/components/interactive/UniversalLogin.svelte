@@ -100,11 +100,7 @@
         return;
       }
 
-      const hasAllowedRole = Boolean(
-        res.roles?.some((r) => ["client", "admin", "student"].includes(r))
-      );
-
-      if (!hasAllowedRole && !res.found && !res.created && !res.external_id) {
+      if (!res.exists) {
         notFound = true;
         busy = false;
         return;
@@ -112,9 +108,8 @@
 
       const safeReturn = safeReturnTo(new URLSearchParams(window.location.search).get("return_to"));
       const returnQuery = safeReturn ? `&return_to=${encodeURIComponent(safeReturn)}` : "";
-      saveSession({ phone: digits, externalId: res.external_id || null });
-      const idParam = res.external_id ? `id=${encodeURIComponent(res.external_id)}&` : "";
-      window.location.href = `/autenticacao/otp?${idParam}tel=${encodeURIComponent(digits)}${returnQuery}`;
+      saveSession({ phone: digits, externalId: null });
+      window.location.href = `/autenticacao/otp?tel=${encodeURIComponent(digits)}${returnQuery}`;
     } catch (err: unknown) {
       errorMessage = getErrorMessage(err);
       isErrorDialogOpen = true;
@@ -214,8 +209,12 @@
       </div>
     </div>
 
-    <div class="mt-6 pt-6 border-t border-white/10 text-center text-xs text-white/60">
-      Ainda não possui cadastro? Basta digitar seu WhatsApp acima para iniciar sua matrícula.
+    <div
+      class="mt-6 pt-6 border-t border-white/10 text-center text-xs text-white/60"
+      data-testid="signup-hint"
+    >
+      Ainda não possui cadastro? A matrícula começa pelo site
+      <a href="https://supletivo.net.br" class="underline font-bold text-white">supletivo.net.br</a>.
     </div>
   {/if}
 </div>

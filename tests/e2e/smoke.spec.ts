@@ -26,9 +26,12 @@ test.describe("app-supletivo · smoke (v2)", () => {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
-          found: true,
-          phone: "5511999999999",
-          roles: ["client"],
+          exists: true,
+          otp_sent: true,
+          otp_wait: null,
+          masked_phone: "+55 (11) 9****-9999",
+          masked_email: null,
+          channels: { whatsapp: true, email: false },
         }),
       });
     });
