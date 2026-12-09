@@ -13,7 +13,6 @@ import {
   saveLogin,
 } from "@/lib/session";
 
-/* ============================== errors ============================== */
 
 export class ApiError extends Error {
   readonly status: number;
@@ -45,7 +44,6 @@ export function getErrorMessage(error: unknown): string {
   return "Não foi possível conectar. Verifique sua conexão e tente novamente.";
 }
 
-/* ============================ http core ============================= */
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH";
@@ -221,7 +219,6 @@ export async function requestAuth<T>(path: string, opts: RequestOptions = {}): P
   }
 }
 
-/* ============================== auth =============================== */
 
 /** Body of `POST /v1/auth/check`. It never carries identity or roles; those come from the OTP login and `whoami`. */
 export interface CheckResponse {
@@ -301,7 +298,6 @@ export function whoami(): Promise<WhoAmI> {
   return requestAuth<WhoAmI>("/api/v1/auth/whoami");
 }
 
-/* =========================== recovery ============================== */
 
 export interface RecoverLookupResponse {
   found: boolean;
@@ -356,7 +352,6 @@ export function recoverVerifyAndLink(
   });
 }
 
-/* ========================= catalog & profile ======================= */
 
 export async function fetchPricing(): Promise<Pricing> {
   const data = await request<
@@ -416,7 +411,6 @@ export function setLeadEmail(email: string): Promise<EmailOut> {
   });
 }
 
-/* ===================== checkout & payment ========================== */
 
 export interface CheckoutCreateResponse {
   success: boolean;
@@ -574,7 +568,6 @@ export function getPaymentReceipt(): Promise<StudentPaymentReceipt> {
   return requestAuth<StudentPaymentReceipt>("/api/v1/student/payment/receipt");
 }
 
-/* ====================== onboarding pre_enrolled ==================== */
 
 export type ValidationStatus = "pending" | "approved" | "rejected" | "review";
 
@@ -798,7 +791,6 @@ export async function classifyDocument(file: File): Promise<DocClassify> {
   };
 }
 
-/* address proof ----------------------------------------------------- */
 
 export interface AddressProofUploadResponse {
   id: string;
@@ -865,7 +857,6 @@ export function submitAddressProofKinship(
   );
 }
 
-/* education --------------------------------------------------------- */
 
 export type EducationLevel = "fundamental" | "medio";
 
@@ -915,7 +906,6 @@ export function postEnrollmentEducation(
   });
 }
 
-/* contract & selfie ------------------------------------------------- */
 
 export interface Contract {
   version: string;
@@ -966,7 +956,6 @@ export function postEnrollmentSelfie(file: File): Promise<SelfieUploadResponse> 
   });
 }
 
-/* ====================== student active & veteran =================== */
 
 export type BloodType = "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
 export type PostSigaDocType = "school_records" | "military_certificate";
@@ -1129,7 +1118,6 @@ export function getStudentDiploma(): Promise<StudentDiplomaResponse> {
   return requestAuth<StudentDiplomaResponse>("/api/v1/student/diploma");
 }
 
-/* =========================== admin v2 ============================== */
 
 export interface AdminStudentListItem {
   role_id: string;

@@ -1,7 +1,3 @@
-/**
- * OTP Utilities — Supletivo
- * Pure functions for clean digit extraction, validation, and accessibility.
- */
 
 export function cleanOtpInput(input: string, length = 6): string {
   if (!input) return "";

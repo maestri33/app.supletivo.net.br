@@ -1,7 +1,4 @@
-/**
- * Lightweight client-side session cache (low sensitivity).
- * Uses localStorage; all calls are safe to run before hydration (guarded).
- */
+/** The server must skip browser storage during rendering. */
 export interface SessionCache {
   phone: string;
   externalId: string | null;

@@ -23,7 +23,6 @@
   let mounted = $state(false);
   let digits = $state<string[]>(["", "", "", "", "", ""]);
 
-  // Sync internal digits when external value changes
   $effect(() => {
     const splitted = splitOtpDigits(value, length);
     if (splitted.join("") !== digits.join("")) {
@@ -70,7 +69,6 @@
     const rawVal = target.value.replace(/\D/g, "");
 
     if (rawVal.length > 1) {
-      // Paste / autofill handling
       const clean = cleanOtpInput(rawVal, length);
       const chars = clean.split("");
       const nextDigits = [...digits];
@@ -142,7 +140,6 @@
   aria-label="Código de verificação de {length} dígitos"
   onpaste={handlePaste}
 >
-  <!-- Group 1 (First 3 digits) -->
   <div class="flex items-center gap-1.5 sm:gap-2">
     {#each [0, 1, 2] as i (i)}
       <input
@@ -163,12 +160,10 @@
     {/each}
   </div>
 
-  <!-- Separator Slot -->
   <div class="text-white/30 font-bold px-0.5 select-none" aria-hidden="true">
     –
   </div>
 
-  <!-- Group 2 (Last 3 digits) -->
   <div class="flex items-center gap-1.5 sm:gap-2">
     {#each [3, 4, 5] as i (i)}
       <input

@@ -80,7 +80,6 @@
 
 {#if tabs && tabs.length > 0}
   <div class="w-full flex flex-col items-center {containerClassName}">
-    <!-- Barra de Abas na Parte Superior (WAI-ARIA Tablist) -->
     <div class="w-full overflow-x-auto no-visible-scrollbar {tablistWrapperClassName}">
       <div
         role="tablist"
@@ -128,7 +127,6 @@
       </div>
     </div>
 
-    <!-- Painéis com Isolamento de Foco e Acessibilidade WCAG -->
     <div class="relative w-full mt-6 {contentClassName}">
       {#if children}
         {@render children({ activeValue })}
@@ -150,7 +148,6 @@
               {#if typeof tab.content === "function"}
                 {@render tab.content()}
               {:else}
-                <!-- Static or HTML snippet -->
                 {tab.content}
               {/if}
             {/if}

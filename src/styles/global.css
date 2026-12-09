@@ -1,14 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/**
- * Supletivo Brasil — Paleta Pátria Amada Refinada & Design System Canônico.
- * Sincronizado com supletivo.net.br/DESIGN.md.
- */
 
-/* ==========================================================================
-   FONTES LOCAIS AUTO-HOSPEDADAS (WOFF2)
-   ========================================================================== */
 @font-face {
   font-family: 'Archivo Black';
   font-style: normal;
@@ -42,16 +35,11 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ==========================================================================
-   TAILWIND CSS V4 THEME CONFIGURATION
-   ========================================================================== */
 @theme {
-  /* Tipografia Canônica */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Archivo Black', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Cores Canônicas (DESIGN.md) */
   --color-green: var(--green);
   --color-green-deep: var(--green-deep);
   --color-yellow: var(--yellow);
@@ -64,11 +52,9 @@
   --color-paper-soft: var(--paper-soft);
   --color-line-light: var(--line-light);
 
-  /* Texto Secundário Auditado */
   --color-muted-on-dark: var(--muted-on-dark);
   --color-muted-on-light: var(--muted-on-light);
 
-  /* Feedback Semântico */
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-success: var(--success);
@@ -78,7 +64,7 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
 
-  /* Aliases Transicionais brand-* para compatibilidade com componentes existentes */
+  /* Legacy components still use the brand color names. */
   --color-brand-green: var(--green);
   --color-brand-green-dark: var(--green-deep);
   --color-brand-green-light: var(--green);
@@ -98,9 +84,6 @@
   --color-brand-blue-bg: var(--info-bg);
 }
 
-/* ==========================================================================
-   SHELL APP-LIKE & FLUID SCROLL (CANONICAL DESIGN SYSTEM)
-   ========================================================================== */
 html {
   min-height: 100%;
   overflow-x: hidden;
@@ -126,11 +109,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/*
- * Shell de produto: o cabeçalho e o dock ocupam suas próprias camadas; a
- * área central é o único scroller. Isso evita que um card fique escondido
- * atrás da navegação fixa em telas pequenas e com teclado aberto.
- */
+/* Scroll the content separately so the bottom navigation cannot cover the last card. */
 body.app-shell {
   height: 100dvh;
   min-height: 100dvh;
@@ -150,7 +129,7 @@ body.app-shell [data-app-dock="true"] {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* No modo barra, o dock participa do layout e reserva sua própria altura. */
+/* The bottom bar reserves its own space in the layout. */
 body.app-shell > astro-island:has(> [data-app-dock-mode="bottom-bar"]) {
   display: block;
   flex: 0 0 auto;
@@ -163,13 +142,11 @@ body.app-shell [data-app-dock-mode="bottom-bar"] {
   width: 100%;
 }
 
-/* Seleção com contraste canônico */
 ::selection {
   background: var(--yellow);
   color: var(--ink);
 }
 
-/* Área principal de conteúdo da aplicação */
 .app-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -184,7 +161,6 @@ body.app-shell [data-app-dock-mode="bottom-bar"] {
   scrollbar-gutter: stable;
 }
 
-/* Ergonomia de Toque e Acessibilidade Mobile-First (DESIGN.MD) */
 input, select, textarea, button {
   touch-action: manipulation;
 }
@@ -192,15 +168,11 @@ input, select, textarea, button {
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
-  font-size: 1rem !important; /* 16px mínimo para impedir auto-zoom irritante no iOS Safari */
-  min-height: 48px; /* Touch target ergonômico */
+  font-size: 1rem !important; /* A 16px input font prevents Safari from zooming on focus. */
+  min-height: 48px;
 }
 
-/* ==========================================================================
-   COMPONENTES GLOBAIS DE DESIGN SYSTEM (DESIGN.MD)
-   ========================================================================== */
 
-/* Botão Principal de Conversão (CTA .btn) */
 .btn {
   touch-action: manipulation;
   display: inline-flex;
@@ -215,7 +187,7 @@ textarea {
   padding: 1.05em 1.9em;
   border-radius: var(--radius-pill);
   background-color: var(--yellow);
-  color: var(--ink) !important; /* REGRA DE OURO: 11.8:1 WCAG AAA */
+  color: var(--ink) !important;
   text-decoration: none;
   text-align: center;
   position: relative;
@@ -245,7 +217,6 @@ textarea {
   box-shadow: 0 0 0 7px rgb(0 39 118 / 0.85);
 }
 
-/* Varredura luminosa periódica no CTA (DESIGN.md) */
 @media (prefers-reduced-motion: no-preference) {
   .btn::before {
     content: '';
@@ -279,9 +250,6 @@ textarea {
   }
 }
 
-/* ==========================================================================
-   GLASSMORPHISM & ANTIGRAVITY DEPTH
-   ========================================================================== */
 .glass-panel {
   background: var(--glass-bg-dark);
   backdrop-filter: var(--glass-blur);
@@ -313,9 +281,6 @@ textarea {
 .layer-z-md { transform: translateZ(24px); }
 .layer-z-lg { transform: translateZ(40px); }
 
-/* ==========================================================================
-   BANDEIRA DIPLOMA (DIPLOMAFLAG)
-   ========================================================================== */
 .diploma-flag {
   filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.35));
 }
@@ -478,9 +443,6 @@ textarea {
   .df-shadow { transform: none; }
 }
 
-/* ==========================================================================
-   AURORA BACKGROUND (CALIBRADA COM TOKENS CANÔNICOS)
-   ========================================================================== */
 .aurora-wrap {
   position: fixed;
   inset: 0;
@@ -532,7 +494,6 @@ textarea {
   to { background-position: 350% 50%, 350% 50%; }
 }
 
-/* Transições de etapas */
 @media (prefers-reduced-motion: no-preference) {
   .step-in-right { animation: step-in-right 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
   .step-in-left { animation: step-in-left 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
@@ -560,9 +521,6 @@ textarea {
   to { transform: translateY(0); }
 }
 
-/* ==========================================================================
-   KILL-SWITCH UNIVERSAL DE MOVIMENTO (ACCESSIBILITY WCAG)
-   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -583,9 +541,6 @@ textarea {
   }
 }
 
-/* ==========================================================================
-   UTILITY: NO-VISIBLE-SCROLLBAR
-   ========================================================================== */
 .no-visible-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -594,9 +549,6 @@ textarea {
   scrollbar-width: none;
 }
 
-/* ==========================================================================
-   CHECKOUT & PAYWALL ANTIGRAVITY ENGINE (FASE LEAD)
-   ========================================================================== */
 .payment-card-zero-g {
   position: relative;
   border-radius: var(--radius-lg, 24px);
@@ -610,7 +562,6 @@ textarea {
   will-change: transform;
 }
 
-/* Card PIX (Destaque Dourado/Esmeralda) */
 .payment-card-pix {
   border: 2px solid rgba(255, 196, 0, 0.45);
   box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.4), 0 0 20px -8px rgba(255, 196, 0, 0.2);
@@ -628,7 +579,6 @@ textarea {
   transform: translateY(-1px) scale(0.985);
 }
 
-/* Card Cartão de Crédito */
 .payment-card-card {
   border: 1.5px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.35);
@@ -646,7 +596,6 @@ textarea {
   transform: translateY(-1px) scale(0.985);
 }
 
-/* Micro-feedback elástico de cópia PIX */
 @keyframes pop-bounce {
   0% { transform: scale(0.6) translateY(8px); opacity: 0; }
   60% { transform: scale(1.08) translateY(-2px); opacity: 1; }
@@ -662,7 +611,6 @@ textarea {
   transition: transform 0.08s ease;
 }
 
-/* Celebração de Pagamento Confirmado (Checkmark SVG autodesenhado) */
 .checkmark-check {
   stroke-dasharray: 48;
   stroke-dashoffset: 48;
@@ -673,7 +621,7 @@ textarea {
   to { stroke-dashoffset: 0; }
 }
 
-/* Anti-FOUC durante restauração silenciosa de sessão (supletivo_rt) */
+/* Hide the page until session restoration finishes to avoid flashing its contents. */
 html[data-auth-checking="true"] main#conteudo {
   visibility: hidden;
   opacity: 0;

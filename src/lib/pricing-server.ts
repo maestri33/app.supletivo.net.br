@@ -1,10 +1,7 @@
 import { normalizeCatalogPricing, type Pricing } from "@/lib/payment";
 import { fetchJsonWithDeadline } from "./deadline";
 
-/**
- * Server-only. Uses URL_BACKEND (non-public env) — never import from a Client Component.
- * Direct upstream fetch (no proxy needed server-side).
- */
+/** Keep this request on the server because URL_BACKEND is private. */
 export async function getPricing(runtimeEnv?: { URL_BACKEND?: string }): Promise<Pricing | null> {
   const backendUrl =
     runtimeEnv?.URL_BACKEND ??
