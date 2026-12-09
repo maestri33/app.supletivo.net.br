@@ -1,4 +1,3 @@
-/** The server must skip browser storage during rendering. */
 export interface SessionCache {
   phone: string;
   externalId: string | null;
@@ -11,6 +10,7 @@ export interface SessionCache {
 const KEY = "supletivo.session";
 
 export function saveSession(session: SessionCache): void {
+  // The server must skip browser storage during rendering.
   if (typeof window === "undefined") return;
   window.localStorage.setItem(KEY, JSON.stringify(session));
 }
