@@ -14,6 +14,7 @@
     type WhoAmI,
   } from "@/lib/api";
   import { resolveSupportHref, type InstitutionalContact } from "@/lib/config";
+  import { formatBRL } from "@/lib/money";
   import { getLogin, saveLogin } from "@/lib/session";
   import { dateTimeLabel, enrollmentPath, STUDENT_STATUS_LABELS } from "@/components/interactive/student/workflow";
   import { Alert, Badge, Card } from "@/components/ui";
@@ -28,6 +29,24 @@
   let contact = $state<InstitutionalContact | null>(null);
 
   const supportHref = $derived(resolveSupportHref(contact));
+
+  // Statuses of GET /v1/student/payment/current. An unlisted code is never shown to the student.
+  const PAYMENT_STATUS_LABELS: Record<string, string> = {
+    paid: "Confirmada",
+    pending: "Pendente",
+    failed: "Falhou",
+    refunded: "Estornada",
+  };
+
+  const feeAmountLabel = $derived.by(() => {
+    if (!payment) return "";
+    const amount = String(payment.amount ?? "").trim();
+    const fromAmount = amount ? formatBRL(amount) : "";
+    if (fromAmount) return fromAmount;
+    return typeof payment.amount_cents === "number" ? formatBRL(payment.amount_cents / 100) : "";
+  });
+
+  const feeStatusLabel = $derived(payment ? PAYMENT_STATUS_LABELS[payment.status] ?? "" : "");
 
   const checklistSteps = $derived.by(() => {
     const ch = statusInfo?.checklist;
@@ -197,8 +216,8 @@
     {#if payment}
       <Card class="p-4 text-xs text-white/75 flex flex-wrap items-center justify-between gap-2">
         <span>
-          Taxa de matrícula: <strong class="text-white">{payment.amount}</strong>
-          ({payment.status === "paid" ? "Confirmada" : payment.status})
+          Taxa de matrícula{#if feeAmountLabel}: <strong class="text-white">{feeAmountLabel}</strong>{/if}
+          {#if feeStatusLabel}({feeStatusLabel}){/if}
           {#if payment.paid_at} — paga em {dateTimeLabel(payment.paid_at)}{/if}
         </span>
         {#if payment.receipt_url}
