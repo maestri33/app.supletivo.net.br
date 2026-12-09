@@ -3,7 +3,6 @@
   import {
     loginOtp,
     sendOtp,
-    checkPhone,
     whoami,
     getErrorMessage,
     ApiError,
@@ -83,20 +82,6 @@
           externalId: externalId || null,
           cpf: urlCpf || saved?.cpf,
         });
-        if (!externalId) {
-          busy = true;
-          try {
-            const res = await checkPhone(phone);
-            if (res?.external_id) {
-              externalId = res.external_id;
-              saveSession({ phone, externalId: res.external_id, cpf: urlCpf || saved?.cpf });
-            }
-          } catch {
-            // Keep screen active if phone is available
-          } finally {
-            busy = false;
-          }
-        }
       } else if (!isRecoveryOpen) {
         window.location.replace("/");
         return;

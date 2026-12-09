@@ -223,17 +223,15 @@ export async function requestAuth<T>(path: string, opts: RequestOptions = {}): P
 
 /* ============================== auth =============================== */
 
+/** Body of `POST /v1/auth/check`. It never carries identity or roles; those come from the OTP login and `whoami`. */
 export interface CheckResponse {
-  found: boolean;
-  created?: boolean;
-  registered?: boolean;
-  external_id: string | null;
+  exists: boolean;
   otp_sent: boolean;
-  otp_wait: number | null;
-  whatsapp: boolean | null;
-  roles: string[] | null;
+  otp_wait?: number | null;
+  whatsapp?: boolean | null;
   masked_phone?: string | null;
   masked_email?: string | null;
+  channels?: { whatsapp: boolean; email: boolean };
 }
 
 export function checkPhone(phone: string): Promise<CheckResponse> {
