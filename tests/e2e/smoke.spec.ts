@@ -20,7 +20,7 @@ test.describe("app-supletivo · smoke (v2)", () => {
     await expect(page).toHaveTitle(/Entrar|Supletivo Brasil/i);
   });
 
-  test("fluxo zero-button: telefone válido dispara /api/v1/auth/otp/send e avança para OTP", async ({ page }) => {
+  test("submitting a valid phone number opens the code screen", async ({ page }) => {
     await page.route("**/api/v1/auth/check", async (route) => {
       await route.fulfill({
         status: 200,
@@ -54,6 +54,7 @@ test.describe("app-supletivo · smoke (v2)", () => {
     await expect(phoneInput).toHaveAttribute("data-hydrated", "true");
 
     await phoneInput.fill("11999999999");
+    await page.getByRole("button", { name: "Continuar" }).click();
     await page.waitForURL("**/autenticacao/otp**", { timeout: 15000 });
     expect(page.url()).toContain("/autenticacao/otp");
     expect(page.url()).toContain("tel=11999999999");

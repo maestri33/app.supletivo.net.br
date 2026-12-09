@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { checkPhone, whoami, ApiError, getErrorMessage } from "@/lib/api";
   import { getAccessToken, saveSession, clearSession } from "@/lib/session";
   import { isValidBrMobile } from "@/lib/phone";
@@ -7,6 +7,7 @@
   import { safeReturnTo } from "@/components/interactive/student/workflow";
   import ErrorDialog from "@/components/ui/ErrorDialog.svelte";
 
+  let phoneInput = $state<HTMLInputElement>();
   let phone = $state("");
   let busy = $state(false);
   let errorMessage = $state<string | null>(null);
@@ -70,21 +71,18 @@
     target.value = phone;
     errorMessage = null;
     notFound = false;
-
-    const digits = phone.replace(/\D/g, "");
-    if (isValidBrMobile(digits) && !busy) {
-      triggerAutoSubmit(digits);
-    }
   }
 
-  function handleKeyDown(e: KeyboardEvent) {
-    if (e.key === "Enter" && isPhoneComplete && !busy) {
-      e.preventDefault();
-      triggerAutoSubmit(phoneDigits);
-    }
+  async function closeError() {
+    isErrorDialogOpen = false;
+    await tick();
+    phoneInput?.focus();
   }
 
-  async function triggerAutoSubmit(digits: string) {
+  async function submitPhone(event: SubmitEvent) {
+    event.preventDefault();
+    if (busy || !isPhoneComplete) return;
+    const digits = phoneDigits;
     busy = true;
     errorMessage = null;
     notFound = false;
@@ -131,7 +129,7 @@
       Acesse sua conta
     </h1>
     <p class="text-xs sm:text-sm text-white/70 font-sans mt-2">
-      Digite seu WhatsApp. O sistema valida e avança automaticamente.
+      Informe seu WhatsApp com DDD para receber o código de acesso.
     </p>
   </div>
 
@@ -140,13 +138,13 @@
     error={errorMessage}
     primaryAction={{
       label: errorMessage?.includes("WhatsApp") ? "Corrigir Telefone" : "Tentar Novamente",
-      action: () => { isErrorDialogOpen = false; }
+      action: closeError
     }}
-    onClose={() => { isErrorDialogOpen = false; }}
+    onClose={closeError}
   />
 
   {#if notFound}
-    <div class="mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 text-center">
+    <div role="alert" class="mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200 text-center">
       Não encontramos um cadastro vinculado a este número.
       <a href="https://supletivo.net.br" class="underline font-bold text-white block mt-1">
         Conheça o curso e inicie sua inscrição →
@@ -161,13 +159,13 @@
       <p class="text-xs text-white/60 mt-1">Sessão encontrada. Redirecionando...</p>
     </div>
   {:else}
-    <div class="space-y-4">
+    <form class="space-y-4" onsubmit={submitPhone}>
       <div>
         <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-white/80 mb-2">
           Seu WhatsApp:
         </label>
         <div class="relative">
-          <svg class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-emerald-400 opacity-90 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <svg aria-hidden="true" class="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-emerald-400 opacity-90 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
           <input
@@ -179,9 +177,10 @@
             placeholder="(11) 90000-0000"
             value={phone}
             oninput={onInput}
-            onkeydown={handleKeyDown}
-            disabled={busy}
-            class="w-full h-12 pl-12 pr-12 rounded-xl bg-white/5 border border-white/20 text-white placeholder-white/40 text-base font-medium focus:outline-none focus:border-[var(--yellow)] focus-visible:ring-2 focus-visible:ring-[var(--yellow)]/40 transition-colors duration-200 disabled:opacity-50"
+            bind:this={phoneInput}
+            readonly={busy}
+            aria-busy={busy}
+            class="w-full h-12 pl-12 pr-12 rounded-xl bg-white/5 border border-white/20 text-white placeholder-white/70 text-base font-medium focus:outline-none focus:border-[var(--yellow)] focus-visible:ring-2 focus-visible:ring-[var(--yellow)]/40 transition-colors duration-200"
           />
           {#if busy}
             <div class="absolute right-4 top-1/2 -translate-y-1/2">
@@ -191,23 +190,26 @@
         </div>
       </div>
 
-      <div class="pt-2 text-center">
+      <div class="pt-2 text-center" role="status" aria-atomic="true">
         {#if busy}
           <div class="inline-flex items-center gap-2 text-xs text-[var(--yellow)] font-medium">
             <span class="size-1.5 rounded-full bg-[var(--yellow)] animate-ping"></span>
             Validando número e gerando acesso...
           </div>
-        {:else if isPhoneComplete}
+        {:else if isPhoneComplete && !notFound && !errorMessage}
           <div class="inline-flex items-center gap-2 text-xs text-emerald-400 font-medium">
             Número completo
           </div>
-        {:else}
-          <div class="text-[11px] text-white/50">
-            Avanço automático ao completar 11 dígitos
+        {:else if !isPhoneComplete}
+          <div class="text-xs text-white/70">
+            Digite os 11 dígitos do seu celular.
           </div>
         {/if}
       </div>
-    </div>
+      <button type="submit" class="btn w-full disabled:opacity-60" disabled={!isPhoneComplete} aria-disabled={busy || !isPhoneComplete}>
+        Continuar
+      </button>
+    </form>
 
     <div
       class="mt-6 pt-6 border-t border-white/10 text-center text-xs text-white/60"
