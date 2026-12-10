@@ -92,7 +92,7 @@
       {:else if view === "assessments"}
         Provas realizadas
       {:else}
-        Conclusão do curso — {me?.user?.name || "Aluno concluinte"}
+        Conclusão do curso: {me?.user?.name || "Aluno concluinte"}
       {/if}
     </h1>
 
@@ -158,7 +158,7 @@
             </div>
             <div>
               <dt class="text-xs font-bold uppercase text-white/60">Processo</dt>
-              <dd class="font-semibold text-white">{diploma.registration.process_number || "—"}</dd>
+              <dd class="font-semibold text-white">{diploma.registration.process_number || "Ainda não informado"}</dd>
             </div>
             <div>
               <dt class="text-xs font-bold uppercase text-white/60">Diário Oficial</dt>
@@ -194,7 +194,7 @@
 
         {#if diploma?.pickup}
           <div class="rounded-xl border border-white/15 bg-white/5 p-4 text-xs text-white/85 space-y-1">
-            <p class="font-bold text-white">Entrega presencial — {diploma.pickup.hub_name}</p>
+            <p class="font-bold text-white">Entrega presencial: {diploma.pickup.hub_name}</p>
             {#if diploma.pickup.address}<p>{diploma.pickup.address}</p>{/if}
             <p>
               Status da retirada:

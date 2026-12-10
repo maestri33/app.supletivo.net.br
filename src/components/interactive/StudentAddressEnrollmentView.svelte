@@ -121,7 +121,7 @@
 <section class="mx-auto max-w-2xl px-4 pb-28 pt-6 space-y-5">
   <header class="space-y-2">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <Badge variant="info">Documento 2 de 5 — Comprovante de residência</Badge>
+      <Badge variant="info">Documento 2 de 5: Comprovante de residência</Badge>
       <a href="/student/enrollment" class="text-xs font-bold text-[var(--yellow)] hover:underline">
         Voltar ao checklist
       </a>

@@ -566,7 +566,7 @@ test.describe("Módulo Administrativo Unificado (/admin/*)", () => {
     });
 
     await page.goto("/admin/provas");
-    await expect(page.getByText(/Rafael Provas — Prova Geral EJA/)).toBeVisible();
+    await expect(page.getByText(/Rafael Provas: Prova Geral EJA/)).toBeVisible();
 
     await page.getByPlaceholder("Observações da correção (opcional)").fill("Aprovado sem pendências");
     await page.getByRole("button", { name: "Aprovar aluno" }).click();

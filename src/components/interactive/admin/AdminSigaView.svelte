@@ -124,11 +124,11 @@
                 <Badge variant="info">SIGA emitido</Badge>
               {/if}
             </div>
-            <p class="text-xs text-white/75">CPF: {item.cpf || "—"} • Tel: {item.phone}</p>
+            <p class="text-xs text-white/75">CPF: {item.cpf || "sem dado"} • Tel: {item.phone}</p>
             <p class="text-[11px] text-white/60">
-              RG: {item.doc_statuses.rg ?? "—"} • Endereço: {item.doc_statuses.proof_of_residence ?? "—"} •
-              Escolaridade: {item.doc_statuses.education_level ?? "—"} • Selfie: {item.doc_statuses.selfie ?? "—"} •
-              1ª Taxa: {item.fee_1_status ?? "—"}
+              RG: {item.doc_statuses.rg ?? "sem dado"} • Endereço: {item.doc_statuses.proof_of_residence ?? "sem dado"} •
+              Escolaridade: {item.doc_statuses.education_level ?? "sem dado"} • Selfie: {item.doc_statuses.selfie ?? "sem dado"} •
+              1ª Taxa: {item.fee_1_status ?? "sem dado"}
             </p>
           </div>
 

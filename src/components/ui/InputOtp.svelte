@@ -171,7 +171,7 @@
   </div>
 
   <div class="text-white/30 font-bold px-0.5 select-none" aria-hidden="true">
-    –
+    -
   </div>
 
   <div class="flex min-w-0 items-center gap-1 sm:gap-2">

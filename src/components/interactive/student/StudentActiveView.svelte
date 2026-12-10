@@ -246,7 +246,7 @@
       {:else if view === "assessments"}
         Provas e avaliações
       {:else}
-        Painel do aluno — {me?.user?.name || "Supletivo Brasil"}
+        Painel do aluno: {me?.user?.name || "Supletivo Brasil"}
       {/if}
     </h1>
 

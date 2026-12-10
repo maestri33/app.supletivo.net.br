@@ -184,7 +184,7 @@
               </button>
               <button
                 type="button"
-                onclick={() => { rejectModal = { id: item.id, kind: "initial", label: `${item.student_name} — ${item.document_type}` }; }}
+                onclick={() => { rejectModal = { id: item.id, kind: "initial", label: `${item.student_name}: ${item.document_type}` }; }}
                 disabled={busy}
                 class="min-h-10 rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
               >
@@ -206,7 +206,7 @@
               <div>
                 <h2 class="text-sm font-bold text-white">{st.student_name}</h2>
                 <p class="text-xs text-white/75">
-                  CPF {st.cpf} • {st.phone} • Tipo sanguíneo: {st.blood_type || "—"}
+                  CPF {st.cpf} • {st.phone} • Tipo sanguíneo: {st.blood_type || "sem dado"}
                 </p>
               </div>
               <Badge variant="info">{st.current_status}</Badge>
@@ -231,7 +231,7 @@
                     </button>
                     <button
                       type="button"
-                      onclick={() => { rejectModal = { id: doc.doc_id, kind: "academic", label: `${st.student_name} — ${doc.document_type}` }; }}
+                      onclick={() => { rejectModal = { id: doc.doc_id, kind: "academic", label: `${st.student_name}: ${doc.document_type}` }; }}
                       disabled={busy}
                       class="min-h-9 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 text-xs font-bold text-rose-300 hover:bg-rose-500/20 disabled:opacity-50"
                     >

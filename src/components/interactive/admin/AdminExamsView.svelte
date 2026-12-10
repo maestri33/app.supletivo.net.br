@@ -140,7 +140,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold text-white">
-                {exam.student_name} — {exam.subject} (Tentativa #{exam.attempt_number})
+                {exam.student_name}: {exam.subject} (Tentativa #{exam.attempt_number})
               </h2>
               <p class="text-xs text-white/75">
                 CPF {exam.cpf} • {exam.phone} • Agendada para {dateTimeLabel(exam.scheduled_at)}

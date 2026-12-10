@@ -35,9 +35,9 @@
 
   const gradeOptions = $derived(level === "fundamental" ? [5, 6, 7, 8, 9] : [1, 2, 3]);
   const summaryText = $derived(
-    `${level === "fundamental" ? "Ensino Fundamental" : "Ensino Médio"} — ${grade}º ano (${
+    `${level === "fundamental" ? "Ensino Fundamental" : "Ensino Médio"}, ${grade}º ano (${
       completed ? "Concluído" : "Incompleto / em curso"
-    }) — ${city || "Cidade"}/${stateUf || "UF"}${lastSchool.trim() ? ` — Escola: ${lastSchool.trim()}` : ""}`
+    }), ${city || "Cidade"}/${stateUf || "UF"}${lastSchool.trim() ? `, Escola: ${lastSchool.trim()}` : ""}`
   );
 
   async function loadCitiesForUf(uf: string, preserveCity = false) {
@@ -153,7 +153,7 @@
 <section class="mx-auto max-w-2xl px-4 pb-28 pt-6 space-y-5">
   <header class="space-y-2">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <Badge variant="info">Documento 3 de 5 — Escolaridade</Badge>
+      <Badge variant="info">Documento 3 de 5: Escolaridade</Badge>
       <a href="/student/enrollment" class="text-xs font-bold text-[var(--yellow)] hover:underline">
         Voltar ao checklist
       </a>
@@ -238,7 +238,7 @@
               >
                 <option value="" class="bg-[#121d33] text-white">Selecione...</option>
                 {#each ufs as uf}
-                  <option value={uf.sigla} class="bg-[#121d33] text-white">{uf.sigla} — {uf.nome}</option>
+                  <option value={uf.sigla} class="bg-[#121d33] text-white">{uf.sigla}: {uf.nome}</option>
                 {/each}
               </select>
             {:else}

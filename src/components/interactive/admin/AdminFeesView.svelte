@@ -183,10 +183,10 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold text-white">{item.full_name || item.name || item.phone}</span>
                 <span class="text-[11px] font-semibold text-white/75">
-                  P1: {item.fee_1_status ?? "—"} | P2: {item.fee_2_status ?? "—"}
+                  P1: {item.fee_1_status ?? "sem dado"} | P2: {item.fee_2_status ?? "sem dado"}
                 </span>
               </div>
-              <p class="text-xs text-white/75 mt-0.5">CPF {item.cpf || "—"} • {item.status}</p>
+              <p class="text-xs text-white/75 mt-0.5">CPF {item.cpf || "sem dado"} • {item.status}</p>
             </button>
           {/each}
         </div>
@@ -214,7 +214,7 @@
                 <div class="rounded-xl border border-white/15 bg-white/5 p-3 text-xs flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p class="font-bold text-white">
-                      Parcela {fee.installment_number} — {formatBRL(fee.amount_cents / 100)}
+                      Parcela {fee.installment_number}: {formatBRL(fee.amount_cents / 100)}
                     </p>
                     <p class="text-white/75">
                       Status: <strong class="text-white">{fee.status}</strong>
@@ -277,7 +277,7 @@
             {#if decodedQr}
               <div class="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-white/90 space-y-1">
                 <p><strong class="text-white">Valor:</strong> {formatBRL(decodedQr.amount_cents / 100)}</p>
-                <p><strong class="text-white">Recebedor:</strong> {decodedQr.receiverName || "—"} ({decodedQr.receiverCpfCnpj || "—"})</p>
+                <p><strong class="text-white">Recebedor:</strong> {decodedQr.receiverName || "sem dado"} ({decodedQr.receiverCpfCnpj || "sem dado"})</p>
                 {#if decodedQr.dueDate}<p><strong class="text-white">Vencimento:</strong> {decodedQr.dueDate}</p>{/if}
                 {#if !decodedQr.canBePaid}
                   <p class="font-bold text-rose-300">{decodedQr.cannotBePaidReason || "QR indisponível para pagamento."}</p>
