@@ -265,7 +265,7 @@
         type="button"
         onclick={handleResend}
         disabled={busy}
-        class="inline-flex min-h-11 items-center justify-center text-xs font-bold text-yellow hover:underline cursor-pointer"
+        class="inline-flex min-h-11 items-center justify-center text-xs font-bold text-yellow hover:underline"
       >
         Reenviar código via WhatsApp 💬
       </button>

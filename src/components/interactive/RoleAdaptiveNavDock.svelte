@@ -327,7 +327,7 @@
       <div class="h-[2px] w-full bg-gradient-to-r from-[var(--green)] via-[var(--yellow)] to-[var(--blue)]"></div>
       <div class="mx-auto flex w-full max-w-lg items-center justify-around px-1 sm:px-2 py-2 overflow-x-auto">
         {#each displayedItems as item}
-          {@const commonClasses = `flex min-h-12 min-w-11 flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl transition-[color,transform] duration-200 active:scale-95 cursor-pointer touch-manipulation ${
+          {@const commonClasses = `flex min-h-12 min-w-11 flex-col items-center gap-1 p-1.5 sm:p-2 rounded-xl transition-[color,transform] duration-200 active:scale-95 touch-manipulation ${
             item.isActive
               ? "text-[var(--yellow)] font-bold drop-shadow-[0_0_8px_rgba(255,204,0,0.3)]"
               : "text-white/70 hover:text-white"
@@ -367,7 +367,7 @@
     >
       <div class="pointer-events-auto flex items-center gap-2 p-2 rounded-full bg-[var(--ink)]/85 backdrop-blur-2xl border border-white/15 shadow-[var(--shadow-glass)]">
         {#each displayedItems as item}
-          {@const commonClasses = `relative group flex size-11 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer ${
+          {@const commonClasses = `relative group flex size-11 items-center justify-center rounded-full transition-all duration-200 hover:scale-110 active:scale-95 ${
             item.isActive
               ? "bg-[var(--blue)] text-white shadow-lg shadow-[var(--blue)]/40"
               : "text-white/70 hover:text-white hover:bg-white/10"

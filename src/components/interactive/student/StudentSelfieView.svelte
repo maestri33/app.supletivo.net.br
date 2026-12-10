@@ -187,10 +187,10 @@
         />
       {:else}
         <label
-          class={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-extrabold transition ${
+          class={`flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-extrabold transition ${
             busy || !acceptedContract
               ? "bg-white/10 text-white/50 cursor-not-allowed"
-              : "bg-[#ffc400] text-[#0b1220] hover:brightness-95"
+              : "bg-[#ffc400] text-[#0b1220] hover:brightness-95 cursor-pointer"
           }`}
         >
           <span>{busy ? "Assinando e enviando selfie..." : "Selecionar foto da selfie"}</span>

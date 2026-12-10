@@ -153,7 +153,7 @@
             type="button"
             disabled={loading}
             onclick={onCancel}
-            class="min-h-[48px] px-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-semibold text-white/80 transition cursor-pointer disabled:opacity-50"
+            class="min-h-[48px] px-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-semibold text-white/80 transition disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -164,7 +164,7 @@
           disabled={loading}
           data-confirm
           onclick={onConfirm}
-          class="min-h-[48px] px-5 rounded-xl text-xs sm:text-sm font-bold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 {confirmColors[variant]}"
+          class="min-h-[48px] px-5 rounded-xl text-xs sm:text-sm font-bold shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 {confirmColors[variant]}"
         >
           {#if loading}
             <span class="inline-block size-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
