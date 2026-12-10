@@ -352,7 +352,7 @@
 <section class="mx-auto max-w-2xl px-4 pb-28 pt-6 space-y-5">
   <header class="space-y-2">
     <div class="flex flex-wrap items-center gap-2">
-      <Badge variant="warning">Etapa 1 de 2 — Taxa de matrícula</Badge>
+      <Badge variant="warning">Etapa 1 de 2: Taxa de matrícula</Badge>
       {#if paidConfirmed}
         <Badge variant="success">Pagamento confirmado</Badge>
       {/if}
@@ -412,7 +412,7 @@
         >
           <p class="text-sm font-bold text-white">{PAYMENT_LABEL.pix}</p>
           <p class="text-xs text-white/75 mt-0.5">
-            {pixPriceText ? `${pixPriceText} — compensação imediata` : "Compensação imediata"}
+            {pixPriceText ? `${pixPriceText}, compensação imediata` : "Compensação imediata"}
           </p>
         </button>
 

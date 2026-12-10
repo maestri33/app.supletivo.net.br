@@ -741,7 +741,7 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     );
 
     await page.goto("/student/active/dashboard");
-    await expect(page.getByRole("heading", { name: /Painel do aluno — Mariana/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Painel do aluno: Mariana/i })).toBeVisible();
     await expect(page.getByText("Usuário: mariana.siga")).toBeVisible();
 
     const stored = await page.evaluate(() => ({
@@ -976,7 +976,7 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
       route.fulfill({ json: { eligibility: { exam_can_schedule: false, exam_available_at: "" }, exams: [] } }),
     );
     await page.goto("/student/active/dashboard");
-    await expect(page.getByRole("heading", { name: /Painel do aluno — Lucas/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Painel do aluno: Lucas/i })).toBeVisible();
     await expect(page.getByText("Documentação completa")).toBeVisible();
     await assertDarkGlassContrast("/student/active/dashboard");
 

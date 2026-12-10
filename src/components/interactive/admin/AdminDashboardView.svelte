@@ -239,7 +239,7 @@
                     {#if s.email}<p class="text-xs font-normal text-white/60">{s.email}</p>{/if}
                   </td>
                   <td class="py-3 pr-3 font-mono text-xs text-white/80">
-                    <p>{s.cpf || "—"}</p>
+                    <p>{s.cpf || "sem dado"}</p>
                     <p>{s.phone}</p>
                   </td>
                   <td class="py-3 pr-3">
@@ -305,7 +305,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/5 p-3 text-xs">
               <div>
                 <p class="font-bold text-white">
-                  {p.student_name || p.student_phone || p.user_id} — {p.amount}
+                  {p.student_name || p.student_phone || p.user_id}: {p.amount}
                 </p>
                 <p class="text-white/75">
                   Status: <strong class="text-white">{p.status}</strong> • Criado em {dateTimeLabel(p.created_at)}
@@ -351,8 +351,8 @@
           <p class="text-sm font-bold text-white">
             {selectedDetail.user.full_name || selectedDetail.user.name || "Sem nome"}
           </p>
-          <p>CPF: {selectedDetail.user.cpf || "—"} • Tel: {selectedDetail.user.phone}</p>
-          <p>E-mail: {selectedDetail.user.email || "—"} • Tipo sanguíneo: {selectedDetail.user.blood_type || "—"}</p>
+          <p>CPF: {selectedDetail.user.cpf || "sem dado"} • Tel: {selectedDetail.user.phone}</p>
+          <p>E-mail: {selectedDetail.user.email || "sem dado"} • Tipo sanguíneo: {selectedDetail.user.blood_type || "sem dado"}</p>
           <p>
             Status: <strong class="text-white">{STUDENT_STATUS_LABELS[selectedDetail.role.status] ?? selectedDetail.role.status}</strong>
             {#if selectedDetail.role.substatus} ({selectedDetail.role.substatus}){/if}

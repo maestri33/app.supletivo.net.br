@@ -217,8 +217,7 @@
       <Card class="p-4 text-xs text-white/75 flex flex-wrap items-center justify-between gap-2">
         <span>
           Taxa de matrícula{#if feeAmountLabel}: <strong class="text-white">{feeAmountLabel}</strong>{/if}
-          {#if feeStatusLabel}({feeStatusLabel}){/if}
-          {#if payment.paid_at} — paga em {dateTimeLabel(payment.paid_at)}{/if}
+          {#if feeStatusLabel}({feeStatusLabel}){/if}{#if payment.paid_at}, paga em {dateTimeLabel(payment.paid_at)}{/if}
         </span>
         {#if payment.receipt_url}
           <a href={payment.receipt_url} target="_blank" rel="noopener noreferrer" class="font-bold text-[var(--yellow)] hover:underline">

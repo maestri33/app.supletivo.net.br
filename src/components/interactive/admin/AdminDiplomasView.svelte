@@ -217,7 +217,7 @@
                   {STUDENT_STATUS_LABELS[st.status] ?? st.status}
                 </Badge>
               </div>
-              <p class="text-xs text-white/75 mt-0.5">CPF {st.cpf || "—"} • {st.phone}</p>
+              <p class="text-xs text-white/75 mt-0.5">CPF {st.cpf || "sem dado"} • {st.phone}</p>
             </button>
           {/each}
         </div>
@@ -291,7 +291,7 @@
           {#if diplomaDetail.diploma}
             <div class="space-y-3 border-t border-white/15 pt-3 text-xs text-white/85">
               <p>
-                Emitido em: <strong class="text-white">{diplomaDetail.diploma.issued_at ? dateTimeLabel(diplomaDetail.diploma.issued_at) : "—"}</strong>
+                Emitido em: <strong class="text-white">{diplomaDetail.diploma.issued_at ? dateTimeLabel(diplomaDetail.diploma.issued_at) : "sem dado"}</strong>
                 • Retirado em: <strong class="text-white">{diplomaDetail.diploma.picked_up_at ? dateLabel(diplomaDetail.diploma.picked_up_at) : "Aguardando retirada"}</strong>
               </p>
 
