@@ -157,6 +157,7 @@
       isErrorDialogOpen = false;
       toast.success("Novo código enviado para seu WhatsApp!");
     } catch (err: unknown) {
+      otpInputRef?.focusInput(0);
       if (err instanceof ApiError && err.status === 429) {
         const retrySec =
           Number(err.extra?.wait_seconds ?? err.extra?.retry_after_s) || 60;
@@ -219,7 +220,7 @@
       oncomplete={() => { void submitCode(); }}
     />
 
-    <p id="otp-error" role="alert" class="text-center text-sm text-red-200 empty:hidden">{errorMessage ?? ""}</p>
+    <p id="otp-error" class="text-center text-sm text-red-200 empty:hidden">{errorMessage ?? ""}</p>
 
     <ErrorDialog
       isOpen={isErrorDialogOpen}
