@@ -50,10 +50,9 @@ test.describe("Checkout e completude cadastral (409 PROFILE_INCOMPLETE -> CPF Lo
     );
 
     let checkouts = 0;
-    await page.route("**/api/v1/checkout/create", (r) => {
+    await page.route("**/api/v1/checkout", (r) => {
       checkouts += 1;
-      if (checkouts === 1) {
-        hasCpf = false;
+      if (!cpfSaved) {
         return r.fulfill({
           status: 409,
           json: {
@@ -65,9 +64,22 @@ test.describe("Checkout e completude cadastral (409 PROFILE_INCOMPLETE -> CPF Lo
       }
       return r.fulfill({
         json: {
+          success: true,
+          mode: "pending",
           payment_id: "pay-retry-1",
+          payment_attempt_id: "pay-retry-1",
+          order_nsu: "ord-retry-1",
           checkout_url: "https://pay.infinitepay.io/retry-ok",
+          amount_cents: 99900,
+          amount: "999.00",
+          provider: "infinitepay",
+          payment_method: null,
           status: "pending",
+          expires_at: null,
+          receipt_url: null,
+          paid_at: null,
+          renewed: false,
+          role_status: "lead",
         },
       });
     });
@@ -86,7 +98,10 @@ test.describe("Checkout e completude cadastral (409 PROFILE_INCOMPLETE -> CPF Lo
     );
 
     await page.goto("/student/lead/payment");
-    await page.getByRole("button", { name: /Ir para pagamento seguro InfinitePay/i }).click();
+    const payButton = page.getByRole("button", { name: /Ir para pagamento seguro InfinitePay/i });
+    await expect(payButton).toBeVisible();
+    const checkoutsOnLoad = checkouts;
+    await payButton.click();
 
     await expect(page.getByLabel("CPF do aluno")).toBeVisible();
     await page.getByLabel("CPF do aluno").fill("09126367939");
@@ -95,7 +110,8 @@ test.describe("Checkout e completude cadastral (409 PROFILE_INCOMPLETE -> CPF Lo
     await page.waitForURL("https://pay.infinitepay.io/retry-ok");
     expect(cpfPosts).toBe(1);
     expect(postedBody).toMatchObject({ cpf: "09126367939", turnstile_token: "e2e-turnstile-ok" });
-    expect(checkouts).toBe(2);
+    expect(checkoutsOnLoad).toBe(1);
+    expect(checkouts - checkoutsOnLoad).toBe(2);
   });
 
   test("exibe erro de validação do CPF sem disparar checkout", async ({ page }) => {
@@ -143,19 +159,29 @@ test.describe("Checkout e completude cadastral (409 PROFILE_INCOMPLETE -> CPF Lo
     );
 
     let checkouts = 0;
-    await page.route("**/api/v1/checkout/create", (r) => {
+    await page.route("**/api/v1/checkout", (r) => {
       checkouts += 1;
-      return r.fulfill({ json: { payment_id: "x", checkout_url: "https://pay.infinitepay.io/x", status: "pending" } });
+      return r.fulfill({
+        status: 409,
+        json: {
+          error: "Complete seu CPF e e-mail antes de prosseguir para o pagamento.",
+          code: "PROFILE_INCOMPLETE",
+          missing_fields: ["cpf"],
+        },
+      });
     });
     await page.route("**/api/v1/auth/cpf/lookup", (r) =>
       r.fulfill({ status: 422, json: { error: "CPF não encontrado na base cadastral." } }),
     );
 
     await page.goto("/student/lead/payment");
+    await expect(page.getByLabel("CPF do aluno")).toBeVisible();
+    const checkoutsOnLoad = checkouts;
     await page.getByLabel("CPF do aluno").fill("09126367939");
     await page.getByRole("button", { name: /Salvar dados e ir para pagamento/i }).click();
 
     await expect(page.getByRole("alert")).toContainText("CPF não encontrado na base cadastral.");
-    expect(checkouts).toBe(0);
+    expect(checkoutsOnLoad).toBe(1);
+    expect(checkouts - checkoutsOnLoad).toBe(0);
   });
 });

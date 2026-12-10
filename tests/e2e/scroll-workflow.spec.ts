@@ -46,7 +46,7 @@ async function openSelfie(page: Page) {
       },
     }),
   );
-  await page.route("**/api/v1/student/contract", (route) =>
+  await page.route("**/api/v1/contract/current", (route) =>
     route.fulfill({
       json: {
         text: "Texto extenso do contrato para exercício de rolagem.\n".repeat(45),

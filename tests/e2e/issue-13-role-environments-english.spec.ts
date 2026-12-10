@@ -1,4 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function mockSignedOutBackend(page: Page) {
+  await page.route("**/api/v1/auth/**", (route) =>
+    route.fulfill({ status: 401, json: { error: "Acesso não autorizado. Token Bearer JWT obrigatório." } }),
+  );
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { error: "Campo 'refresh_token' é obrigatório.", code: "INVALID_REQUEST" },
+    }),
+  );
+}
 
 test.describe("Ambientes e Sub-rotas Canônicas v2 (student + admin)", () => {
   test.beforeEach(async ({ page, context }) => {
@@ -12,18 +24,21 @@ test.describe("Ambientes e Sub-rotas Canônicas v2 (student + admin)", () => {
   });
 
   test("acesso não autenticado a /student/lead deve redirecionar para a raiz /", async ({ page }) => {
+    await mockSignedOutBackend(page);
     await page.goto("/student/lead");
     await page.waitForURL((url) => url.pathname === "/" || url.pathname === "");
     expect(new URL(page.url()).pathname).toBe("/");
   });
 
   test("acesso não autenticado a /student/enrollment deve redirecionar para a raiz /", async ({ page }) => {
+    await mockSignedOutBackend(page);
     await page.goto("/student/enrollment");
     await page.waitForURL((url) => url.pathname === "/" || url.pathname === "");
     expect(new URL(page.url()).pathname).toBe("/");
   });
 
   test("acesso não autenticado a /admin/dashboard e /admin/documentos deve redirecionar para /", async ({ page }) => {
+    await mockSignedOutBackend(page);
     await page.goto("/admin/dashboard");
     await page.waitForURL((url) => url.pathname === "/" || url.pathname === "");
     expect(new URL(page.url()).pathname).toBe("/");
@@ -81,6 +96,20 @@ test.describe("Ambientes e Sub-rotas Canônicas v2 (student + admin)", () => {
         }),
       );
     });
+    await page.route("**/api/v1/auth/whoami", (route) =>
+      route.fulfill({
+        json: {
+          authenticated: true,
+          id: "admin-1",
+          external_id: "admin-1",
+          phone: "5511999999999",
+          roles: ["admin"],
+          active_role: "admin",
+          role_statuses: { admin: "active" },
+          status: "active",
+        },
+      }),
+    );
     await page.route("**/api/v1/admin/**", (route) =>
       route.fulfill({
         json: {
