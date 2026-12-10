@@ -60,9 +60,9 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     await page.route("**/api/v1/student/payment/current", (route) =>
       route.fulfill({ status: 404, json: { error: "none" } }),
     );
-    await page.route("**/api/v1/checkout/create", (route) => {
+    await page.route("**/api/v1/checkout", (route) => {
       checkoutCalls += 1;
-      if (checkoutCalls === 1) {
+      if (!cpfSaved || !emailSaved) {
         return route.fulfill({
           status: 409,
           json: {
@@ -74,9 +74,22 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
       }
       return route.fulfill({
         json: {
+          success: true,
+          mode: "pending",
           payment_id: "pay-both-1",
+          payment_attempt_id: "pay-both-1",
+          order_nsu: "ord-both-1",
           checkout_url: "https://pay.infinitepay.io/both-fixed",
+          amount_cents: 99900,
+          amount: "999.00",
+          provider: "infinitepay",
+          payment_method: null,
           status: "pending",
+          expires_at: null,
+          receipt_url: null,
+          paid_at: null,
+          renewed: false,
+          role_status: "lead",
         },
       });
     });
@@ -101,7 +114,10 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     await page.goto("/student/lead/checkout");
     await expect(page.getByText(/12x sem juros|12x de R\$\s*99\b|1\.188,00/i)).toHaveCount(0);
 
-    await page.getByRole("button", { name: /Ir para pagamento seguro InfinitePay/i }).click();
+    const payButton = page.getByRole("button", { name: /Ir para pagamento seguro InfinitePay/i });
+    await expect(payButton).toBeVisible();
+    const checkoutCallsOnLoad = checkoutCalls;
+    await payButton.click();
     await expect(page.getByLabel("CPF do aluno")).toBeVisible();
     await expect(page.getByLabel("E-mail pessoal")).toBeVisible();
 
@@ -112,7 +128,8 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     await page.waitForURL("https://pay.infinitepay.io/both-fixed");
     expect(cpfPayload).toMatchObject({ cpf: "09126367939", turnstile_token: "e2e-turnstile-ok" });
     expect(emailPayload).toEqual({ email: "maria.clara@example.test" });
-    expect(checkoutCalls).toBe(2);
+    expect(checkoutCallsOnLoad).toBe(1);
+    expect(checkoutCalls - checkoutCallsOnLoad).toBe(2);
   });
 
   test("retorno InfinitePay encaminha receipt_url em confirmCardPayment e faz polling quando paid=false", async ({ page }) => {
@@ -781,12 +798,25 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
         },
       }),
     );
-    await page.route("**/api/v1/student/payment/current", (route) =>
+    await page.route("**/api/v1/checkout", (route) =>
       route.fulfill({
         json: {
+          success: true,
+          mode: "pending",
+          payment_id: "pay-auto-poll-1",
           payment_attempt_id: "pay-auto-poll-1",
-          status: "pending",
+          order_nsu: "ord-auto-1",
           checkout_url: "https://pay.infinitepay.io/auto-poll-1",
+          amount_cents: 99900,
+          amount: "999.00",
+          provider: "infinitepay",
+          payment_method: null,
+          status: "pending",
+          expires_at: null,
+          receipt_url: null,
+          paid_at: null,
+          renewed: false,
+          role_status: "lead",
         },
       }),
     );

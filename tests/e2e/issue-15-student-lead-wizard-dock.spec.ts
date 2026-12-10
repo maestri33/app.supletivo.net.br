@@ -59,7 +59,7 @@ test.describe("Pagamento do lead (v2 InfinitePay)", () => {
     await expect(page.getByText(/12x sem juros|12x de R\$\s*99\b|1\.188,00/i)).toHaveCount(0);
   });
 
-  test("redireciona para o link InfinitePay devolvido por /api/v1/checkout/create", async ({ page }) => {
+  test("redireciona para o link InfinitePay devolvido por /api/v1/checkout", async ({ page }) => {
     await page.route("**/api/v1/auth/whoami", (route) =>
       route.fulfill({
         json: {
@@ -77,12 +77,25 @@ test.describe("Pagamento do lead (v2 InfinitePay)", () => {
         },
       }),
     );
-    await page.route("**/api/v1/checkout/create", (route) =>
+    await page.route("**/api/v1/checkout", (route) =>
       route.fulfill({
         json: {
+          success: true,
+          mode: "pending",
           payment_id: "pay-1",
+          payment_attempt_id: "pay-1",
+          order_nsu: "ord-1",
           checkout_url: "https://pay.infinitepay.io/controlled-order",
+          amount_cents: 99900,
+          amount: "999.00",
+          provider: "infinitepay",
+          payment_method: null,
           status: "pending",
+          expires_at: null,
+          receipt_url: null,
+          paid_at: null,
+          renewed: false,
+          role_status: "lead",
         },
       }),
     );
@@ -91,7 +104,7 @@ test.describe("Pagamento do lead (v2 InfinitePay)", () => {
     );
 
     await page.goto("/student/lead/payment");
-    await page.getByRole("button", { name: /Ir para pagamento seguro InfinitePay/i }).click();
+    await page.getByRole("button", { name: /Abrir checkout InfinitePay novamente/i }).click();
     await page.waitForURL("https://pay.infinitepay.io/controlled-order");
   });
 
