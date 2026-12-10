@@ -130,6 +130,29 @@ test.describe("Pagamento do lead (v2 InfinitePay)", () => {
       });
     });
 
+    await page.route("**/api/v1/checkout", (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          mode: "pending",
+          payment_id: "pay-1",
+          payment_attempt_id: "pay-1",
+          order_nsu: "order-123",
+          checkout_url: "https://pay.infinitepay.io/controlled-order",
+          amount_cents: 99900,
+          amount: "999.00",
+          provider: "infinitepay",
+          payment_method: null,
+          status: "pending",
+          expires_at: null,
+          receipt_url: null,
+          paid_at: null,
+          renewed: false,
+          role_status: "lead",
+        },
+      }),
+    );
+
     let postedRefs: unknown = null;
     await page.route("**/api/v1/student/payment/card-confirmation", async (route) => {
       cardConfirmed = true;

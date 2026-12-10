@@ -96,6 +96,20 @@ test.describe("Ambientes e Sub-rotas Canônicas v2 (student + admin)", () => {
         }),
       );
     });
+    await page.route("**/api/v1/auth/whoami", (route) =>
+      route.fulfill({
+        json: {
+          authenticated: true,
+          id: "admin-1",
+          external_id: "admin-1",
+          phone: "5511999999999",
+          roles: ["admin"],
+          active_role: "admin",
+          role_statuses: { admin: "active" },
+          status: "active",
+        },
+      }),
+    );
     await page.route("**/api/v1/admin/**", (route) =>
       route.fulfill({
         json: {

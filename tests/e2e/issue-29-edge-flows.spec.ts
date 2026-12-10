@@ -156,6 +156,28 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     await page.route("**/api/v1/student/payment/current", (route) =>
       route.fulfill({ status: 404, json: { error: "none" } }),
     );
+    await page.route("**/api/v1/checkout", (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          mode: "pending",
+          payment_id: "pay-poll-1",
+          payment_attempt_id: "pay-poll-1",
+          order_nsu: "ord-99",
+          checkout_url: "https://pay.infinitepay.io/poll-1",
+          amount_cents: 99900,
+          amount: "999.00",
+          provider: "infinitepay",
+          payment_method: null,
+          status: "pending",
+          expires_at: null,
+          receipt_url: null,
+          paid_at: null,
+          renewed: false,
+          role_status: "lead",
+        },
+      }),
+    );
 
     let confirmPayload: Record<string, unknown> | null = null;
     await page.route("**/api/v1/student/payment/card-confirmation", (route) => {
