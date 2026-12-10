@@ -40,5 +40,18 @@ jobs:
       - name: Astro Check
         run: pnpm run check
 
+      - name: Run unit tests
+        run: pnpm run test:unit
+
       - name: Build SSR Application
         run: pnpm run build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run e2e tests (local worker, mocked API, no backend)
+        run: pnpm run test:e2e
+        timeout-minutes: 20
+        env:
+          E2E_BACKEND_URL: http://127.0.0.1:1
+          WRANGLER_SEND_METRICS: "false"
