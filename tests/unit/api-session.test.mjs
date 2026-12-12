@@ -7,10 +7,12 @@ const moduleUrl = (source) => `data:text/javascript;base64,${Buffer.from(source)
 const transpile = (source) => ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext } }).outputText;
 const sessionUrl = moduleUrl(transpile(fs.readFileSync(new URL('../../src/lib/session.ts', import.meta.url), 'utf8')));
 const deadlineUrl = moduleUrl(transpile(fs.readFileSync(new URL('../../src/lib/deadline.ts', import.meta.url), 'utf8')));
+const paymentUrl = moduleUrl(transpile(fs.readFileSync(new URL('../../src/lib/payment.ts', import.meta.url), 'utf8')));
 const configUrl = moduleUrl('export const API_BASE_URL=""; export const API_TIMEOUT_MS=1000;');
 const apiSource = fs.readFileSync(new URL('../../src/lib/api.ts', import.meta.url), 'utf8')
   .replace('"@/lib/config"', JSON.stringify(configUrl))
   .replace('"@/lib/session"', JSON.stringify(sessionUrl))
+  .replace('"@/lib/payment"', JSON.stringify(paymentUrl))
   .replace('"./deadline"', JSON.stringify(deadlineUrl));
 const session = await import(sessionUrl);
 const api = await import(moduleUrl(transpile(apiSource)));
@@ -92,4 +94,14 @@ test('getUnifiedCheckout, exchangeSessionLink and logoutSession call canonical e
     { url: '/api/v1/auth/session-link/exchange', method: 'POST', credentials: 'include' },
     { url: '/api/v1/auth/logout', method: 'POST', credentials: 'include' },
   ]);
+});
+
+test('fetchPricing shows the catalog price and returns null when the catalog has none', async () => {
+  const reply = (body) => { globalThis.fetch = async () => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }); };
+  reply({ pix: '1615.00', promo_pix: '999.00', promo_card: null });
+  assert.equal((await api.fetchPricing())?.pix, '999.00');
+  reply({ pix: '1615.00' });
+  assert.equal((await api.fetchPricing())?.pix, '1615.00');
+  reply({ pix: '', promo_pix: null });
+  assert.equal(await api.fetchPricing(), null);
 });

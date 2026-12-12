@@ -1,5 +1,3 @@
-export type PaymentMethod = "pix" | "card";
-
 export interface CardPricing {
   installments: number;
   installment: string;
@@ -17,22 +15,29 @@ export interface Pricing {
   updated_at?: string;
 }
 
-export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
-  pix: "Pix à vista",
-  card: "Cartão de crédito (até 12x na InfinitePay)",
-};
-
-export function parsePaymentMethod(raw: string | null | undefined): PaymentMethod | null {
-  return raw === "pix" || raw === "card" ? raw : null;
+function nonEmpty(value: string | null | undefined): string | null {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return trimmed || null;
 }
 
-export function normalizeCatalogPricing(
-  data: Pricing & { promo_pix?: string | null; promo_card?: Pricing["card"] | null }
-): Pricing {
-  const pix = data.promo_pix ?? (data.pix === "1615.00" ? "999.00" : data.pix || "999.00");
+/**
+ * The one place that turns the catalog payload into what the page shows.
+ * `pix` becomes the price the student pays (the promotion when there is one).
+ * Returns null when the catalog carries no price, so callers show the empty
+ * state instead of a number the API never sent.
+ */
+export function normalizeCatalogPricing(data: Pricing | null | undefined): Pricing | null {
+  if (!data) return null;
+  const pix = nonEmpty(data.promo_pix) ?? nonEmpty(data.pix);
+  if (!pix) return null;
   return {
     ...data,
     pix,
     card: data.promo_card ?? null,
   };
+}
+
+/** True only when the catalog itself reports a promotion. */
+export function hasPromotion(pricing: Pricing | null | undefined): boolean {
+  return Boolean(nonEmpty(pricing?.promo_pix)) || pricing?.has_discount === true;
 }

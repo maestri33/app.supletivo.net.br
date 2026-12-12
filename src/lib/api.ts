@@ -4,7 +4,7 @@ import {
   type InstitutionalContact,
 } from "@/lib/config";
 import { withDeadline } from "./deadline";
-import type { Pricing } from "@/lib/payment";
+import { normalizeCatalogPricing, type Pricing } from "@/lib/payment";
 import {
   clearSession,
   getAccessToken,
@@ -353,20 +353,8 @@ export function recoverVerifyAndLink(
 }
 
 
-export async function fetchPricing(): Promise<Pricing> {
-  const data = await request<
-    Pricing & {
-      promo_pix?: string | null;
-      promo_card?: Pricing["card"] | null;
-    }
-  >("/api/v1/catalog/pricing");
-  const pix =
-    data.promo_pix ?? (data.pix === "1615.00" ? "999.00" : data.pix || "999.00");
-  return {
-    ...data,
-    pix,
-    card: data.promo_card ?? null,
-  };
+export async function fetchPricing(): Promise<Pricing | null> {
+  return normalizeCatalogPricing(await request<Pricing>("/api/v1/catalog/pricing"));
 }
 
 export function fetchContact(): Promise<InstitutionalContact> {
