@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Redirecionamentos 308 de Rotas Legadas (v2)", () => {
   test("deve redirecionar /register para https://supletivo.net.br/ preservando ref", async ({ request }) => {

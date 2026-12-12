@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Tabs de Status e Dock Adaptativo v2 (/tabs-status)", () => {
   test.beforeEach(async ({ page }) => {

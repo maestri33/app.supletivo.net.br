@@ -1,8 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("app-supletivo · smoke (v2)", () => {
-  test.beforeEach(async ({ context }) => {
+  test.beforeEach(async ({ page, context }) => {
     await context.clearCookies();
+    await page.route("**/api/v1/auth/refresh", (route) =>
+      route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
+    );
   });
 
   test("/healthz responde ok e expõe proveniência do build", async ({ request }) => {

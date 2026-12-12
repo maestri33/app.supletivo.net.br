@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function setup(
   page: Page,
@@ -64,46 +64,47 @@ async function setup(
   await page.goto("/student/enrollment/selfie");
 }
 
-test("student: live camera frame is captured and sent once with contract sign", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, permissions: ["camera"] });
-  const page = await context.newPage();
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 480;
-      const ctx = canvas.getContext("2d")!;
-      ctx.fillRect(0, 0, 640, 480);
-      const stream = canvas.captureStream(10);
-      setInterval(() => ctx.fillRect(0, 0, 640, 480), 100);
-      return stream;
-    };
-  });
+test.describe("with camera permission", () => {
+  test.use({ permissions: ["camera"] });
 
-  let signCalls = 0;
-  let uploads = 0;
-  await setup(page);
-  await page.route("**/api/v1/student/contract/sign", (route) => {
-    signCalls += 1;
-    expect(route.request().postDataJSON()).toEqual({ contract_version_hash: "hash-v2", accepted: true });
-    return route.fulfill({ json: { id: "sig-1", document_type: "contract_signature", status: "approved", signed_at: Date.now() } });
-  });
-  await page.route("**/api/v1/enrollment/selfie", (route) => {
-    uploads += 1;
-    expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
-    return route.fulfill({ status: 503, json: { error: "Falha controlada de teste" } });
-  });
+  test("student: live camera frame is captured and sent once with contract sign", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 640;
+        canvas.height = 480;
+        const ctx = canvas.getContext("2d")!;
+        ctx.fillRect(0, 0, 640, 480);
+        const stream = canvas.captureStream(10);
+        setInterval(() => ctx.fillRect(0, 0, 640, 480), 100);
+        return stream;
+      };
+    });
 
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Abrir câmera para selfie" }).click();
-  await expect(page.getByRole("button", { name: "Fotografar e enviar selfie" })).toBeEnabled();
-  await page.getByRole("button", { name: "Fotografar e enviar selfie" }).click();
+    let signCalls = 0;
+    let uploads = 0;
+    await setup(page);
+    await page.route("**/api/v1/student/contract/sign", (route) => {
+      signCalls += 1;
+      expect(route.request().postDataJSON()).toEqual({ contract_version_hash: "hash-v2", accepted: true });
+      return route.fulfill({ json: { id: "sig-1", document_type: "contract_signature", status: "approved", signed_at: Date.now() } });
+    });
+    await page.route("**/api/v1/enrollment/selfie", (route) => {
+      uploads += 1;
+      expect(route.request().headers()["content-type"]).toContain("multipart/form-data");
+      return route.fulfill({ status: 503, json: { error: "Falha controlada de teste" } });
+    });
 
-  await expect(page.getByRole("alert").filter({ hasText: "Falha controlada de teste" })).toBeVisible();
-  expect(signCalls).toBe(1);
-  expect(uploads).toBe(1);
-  await expect(page.getByRole("button", { name: "Abrir câmera para selfie" })).toBeEnabled();
-  await context.close();
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Abrir câmera para selfie" }).click();
+    await expect(page.getByRole("button", { name: "Fotografar e enviar selfie" })).toBeEnabled();
+    await page.getByRole("button", { name: "Fotografar e enviar selfie" }).click();
+
+    await expect(page.getByRole("alert").filter({ hasText: "Falha controlada de teste" })).toBeVisible();
+    expect(signCalls).toBe(1);
+    expect(uploads).toBe(1);
+    await expect(page.getByRole("button", { name: "Abrir câmera para selfie" })).toBeEnabled();
+  });
 });
 
 test("student: permission ignored allows cancellation and retry", async ({ page }) => {
@@ -141,45 +142,46 @@ test("student: displays rejection reason when selfie needs resubmission", async 
   await expect(page.getByText("Foto escura. Tire em ambiente iluminado.")).toBeVisible();
 });
 
-test("student: CONTRACT_HASH_MISMATCH reloads contract and prompts re-acceptance", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, permissions: ["camera"] });
-  const page = await context.newPage();
-  await page.addInitScript(() => {
-    navigator.mediaDevices.getUserMedia = async () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 480;
-      const ctx = canvas.getContext("2d")!;
-      ctx.fillRect(0, 0, 640, 480);
-      const stream = canvas.captureStream(10);
-      setInterval(() => ctx.fillRect(0, 0, 640, 480), 100);
-      return stream;
-    };
-  });
+test.describe("with camera permission", () => {
+  test.use({ permissions: ["camera"] });
 
-  await setup(page);
-  let contractReads = 0;
-  await page.route("**/api/v1/contract/current", (route) => {
-    contractReads += 1;
-    return route.fulfill({
-      json: { text: "Contrato atualizado v3", version: "v3", hash: "hash-v3" },
+  test("student: CONTRACT_HASH_MISMATCH reloads contract and prompts re-acceptance", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 640;
+        canvas.height = 480;
+        const ctx = canvas.getContext("2d")!;
+        ctx.fillRect(0, 0, 640, 480);
+        const stream = canvas.captureStream(10);
+        setInterval(() => ctx.fillRect(0, 0, 640, 480), 100);
+        return stream;
+      };
     });
+
+    await setup(page);
+    let contractReads = 0;
+    await page.route("**/api/v1/contract/current", (route) => {
+      contractReads += 1;
+      return route.fulfill({
+        json: { text: "Contrato atualizado v3", version: "v3", hash: "hash-v3" },
+      });
+    });
+    await page.route("**/api/v1/student/contract/sign", (route) =>
+      route.fulfill({
+        status: 409,
+        json: { error: "Hash desatualizado", code: "CONTRACT_HASH_MISMATCH" },
+      }),
+    );
+
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Abrir câmera para selfie" }).click();
+    await expect(page.getByRole("button", { name: "Fotografar e enviar selfie" })).toBeEnabled();
+    await page.getByRole("button", { name: "Fotografar e enviar selfie" }).click();
+
+    await expect(page.getByRole("alert")).toContainText("O texto do contrato foi atualizado");
+    await expect(page.getByText("Contrato atualizado v3")).toBeVisible();
+    await expect(page.getByRole("checkbox")).not.toBeChecked();
+    expect(contractReads).toBeGreaterThanOrEqual(1);
   });
-  await page.route("**/api/v1/student/contract/sign", (route) =>
-    route.fulfill({
-      status: 409,
-      json: { error: "Hash desatualizado", code: "CONTRACT_HASH_MISMATCH" },
-    }),
-  );
-
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Abrir câmera para selfie" }).click();
-  await expect(page.getByRole("button", { name: "Fotografar e enviar selfie" })).toBeEnabled();
-  await page.getByRole("button", { name: "Fotografar e enviar selfie" }).click();
-
-  await expect(page.getByRole("alert")).toContainText("O texto do contrato foi atualizado");
-  await expect(page.getByText("Contrato atualizado v3")).toBeVisible();
-  await expect(page.getByRole("checkbox")).not.toBeChecked();
-  expect(contractReads).toBeGreaterThanOrEqual(1);
-  await context.close();
 });

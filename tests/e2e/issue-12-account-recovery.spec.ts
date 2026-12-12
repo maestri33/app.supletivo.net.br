@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Recuperação de Conta via /autenticacao/recuperar-numero (Issue #12 — v2)", () => {
   test("1. Rota /autenticacao/recuperar-numero pré-preenche CPF e novo telefone na tela de OTP", async ({ page }) => {

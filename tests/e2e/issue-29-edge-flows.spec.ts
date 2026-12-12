@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 const TINY_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -926,6 +926,10 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
       expect(violations, `Contraste inválido em ${routeLabel}`).toEqual([]);
     };
 
+    await page.route("**/api/v1/auth/refresh", (route) =>
+      route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
+    );
+
     // 1. Login raiz /
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Acesse sua conta");
@@ -976,6 +980,9 @@ test.describe("Fluxos Críticos e Edge Cases Issue #29", () => {
     );
     await page.route("**/api/v1/student/payment/current", (route) =>
       route.fulfill({ status: 404, json: { error: "none" } }),
+    );
+    await page.route("**/api/v1/checkout", (route) =>
+      route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
     );
     await page.goto("/student/lead/checkout");
     await expect(page.getByRole("heading", { name: "Finalize sua matrícula na EJA" })).toBeVisible();

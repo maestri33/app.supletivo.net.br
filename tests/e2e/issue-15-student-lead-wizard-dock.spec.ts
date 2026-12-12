@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 function mockLeadSession(page: Page) {
   return page.addInitScript(() => {
@@ -47,6 +47,16 @@ test.describe("Pagamento do lead (v2 InfinitePay)", () => {
           role_statuses: { client: "lead" },
           status: "lead",
           substatus: "awaiting_cpf",
+        },
+      }),
+    );
+    await page.route("**/api/v1/checkout", (route) =>
+      route.fulfill({
+        status: 409,
+        json: {
+          error: "Complete seu CPF e e-mail antes de prosseguir para o pagamento.",
+          code: "PROFILE_INCOMPLETE",
+          missing_fields: ["cpf", "email"],
         },
       }),
     );

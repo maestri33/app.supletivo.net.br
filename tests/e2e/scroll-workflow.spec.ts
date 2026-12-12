@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function openSelfie(page: Page) {
   await page.addInitScript(() => {
@@ -103,6 +103,9 @@ test("student lead keeps logout only in header and InfinitePay button ready", as
   await page.route("**/api/v1/student/payment/current", (route) =>
     route.fulfill({ status: 404, json: { error: "none" } }),
   );
+  await page.route("**/api/v1/checkout", (route) =>
+    route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
+  );
 
   await page.goto("/student/lead/payment");
   await expect(page.getByRole("button", { name: /Ir para pagamento seguro InfinitePay/i })).toBeEnabled();
@@ -131,23 +134,19 @@ test("student: wheel scrolls the page outside the contract", async ({ page }) =>
   expect(box!.y + box!.height).toBeLessThanOrEqual(dock!.y);
 });
 
-test("student: touch gesture scrolls the page", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({
-    baseURL,
-    viewport: { width: 390, height: 700 },
-    isMobile: true,
-    hasTouch: true,
+test.describe("on a touch phone", () => {
+  test.use({ viewport: { width: 390, height: 700 }, isMobile: true, hasTouch: true });
+
+  test("student: touch gesture scrolls the page", async ({ page, context }) => {
+    await openSelfie(page);
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 270, y: 250 }] });
+    for (const y of [220, 190, 160, 130, 100]) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 270, y }] });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => appScrollTop(page), { timeout: 3000 }).toBeGreaterThan(30);
   });
-  const page = await context.newPage();
-  await openSelfie(page);
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 270, y: 250 }] });
-  for (const y of [220, 190, 160, 130, 100]) {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 270, y }] });
-  }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect.poll(() => appScrollTop(page), { timeout: 3000 }).toBeGreaterThan(30);
-  await context.close();
 });
 
 for (const width of [320, 390, 1280]) {
