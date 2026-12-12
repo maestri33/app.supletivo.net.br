@@ -89,6 +89,7 @@
   select:not(:disabled),
   input:is([type="checkbox"], [type="radio"]):not(:disabled),
   label[for],
+  label:has(> input:is([type="checkbox"], [type="radio"]):not(:disabled)),
   summary,
   :is([role="button"], [role="tab"], [role="switch"]):not(:disabled, [aria-disabled="true"]) {
     cursor: pointer;
@@ -97,6 +98,7 @@
   button:disabled,
   select:disabled,
   input:is([type="checkbox"], [type="radio"]):disabled,
+  label:has(> input:is([type="checkbox"], [type="radio"]):disabled),
   :is([role="button"], [role="tab"], [role="switch"])[aria-disabled="true"] {
     cursor: not-allowed;
   }
