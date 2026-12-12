@@ -48,6 +48,12 @@
 
   const feeStatusLabel = $derived(payment ? PAYMENT_STATUS_LABELS[payment.status] ?? "" : "");
 
+  // Built as one string so template whitespace cannot put a space before the comma.
+  const feeDetailsLabel = $derived(
+    (feeStatusLabel ? ` (${feeStatusLabel})` : "") +
+      (payment?.paid_at ? `, paga em ${dateTimeLabel(payment.paid_at)}` : ""),
+  );
+
   const checklistSteps = $derived.by(() => {
     const ch = statusInfo?.checklist;
     const rows: Array<{
@@ -216,8 +222,7 @@
     {#if payment}
       <Card class="p-4 text-xs text-white/75 flex flex-wrap items-center justify-between gap-2">
         <span>
-          Taxa de matrícula{#if feeAmountLabel}: <strong class="text-white">{feeAmountLabel}</strong>{/if}
-          {#if feeStatusLabel}({feeStatusLabel}){/if}{#if payment.paid_at}, paga em {dateTimeLabel(payment.paid_at)}{/if}
+          Taxa de matrícula{#if feeAmountLabel}: <strong class="text-white">{feeAmountLabel}</strong>{/if}{feeDetailsLabel}
         </span>
         {#if payment.receipt_url}
           <a href={payment.receipt_url} target="_blank" rel="noopener noreferrer" class="font-bold text-[var(--yellow)] hover:underline">

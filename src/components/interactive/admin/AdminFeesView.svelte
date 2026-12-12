@@ -277,7 +277,7 @@
             {#if decodedQr}
               <div class="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-white/90 space-y-1">
                 <p><strong class="text-white">Valor:</strong> {formatBRL(decodedQr.amount_cents / 100)}</p>
-                <p><strong class="text-white">Recebedor:</strong> {decodedQr.receiverName || "sem dado"} ({decodedQr.receiverCpfCnpj || "sem dado"})</p>
+                <p><strong class="text-white">Recebedor:</strong> {#if decodedQr.receiverName || decodedQr.receiverCpfCnpj}{decodedQr.receiverName || "sem dado"} ({decodedQr.receiverCpfCnpj || "sem dado"}){:else}sem dado{/if}</p>
                 {#if decodedQr.dueDate}<p><strong class="text-white">Vencimento:</strong> {decodedQr.dueDate}</p>{/if}
                 {#if !decodedQr.canBePaid}
                   <p class="font-bold text-rose-300">{decodedQr.cannotBePaidReason || "QR indisponível para pagamento."}</p>
