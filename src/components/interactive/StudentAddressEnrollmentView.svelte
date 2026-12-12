@@ -174,10 +174,10 @@
       {/if}
 
       <label
-        class={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-extrabold transition ${
+        class={`flex min-h-12 items-center justify-center rounded-xl px-5 text-sm font-extrabold transition ${
           uploading
             ? "bg-white/10 text-white/50 cursor-wait"
-            : "bg-[#ffc400] text-[#0b1220] hover:brightness-95"
+            : "bg-[#ffc400] text-[#0b1220] hover:brightness-95 cursor-pointer"
         }`}
       >
         <span>{uploading ? "Enviando comprovante..." : "Enviar comprovante (Foto ou PDF)"}</span>

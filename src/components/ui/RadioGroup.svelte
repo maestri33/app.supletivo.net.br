@@ -41,7 +41,7 @@
     {@const isSelected = value === opt.value}
     {@const isDisabled = disabled || opt.disabled}
     <label
-      class="group relative flex items-start gap-3.5 p-4 rounded-2xl border transition-all duration-200 cursor-pointer min-h-[48px] {isDisabled ? 'opacity-40 cursor-not-allowed border-white/5 bg-white/[0.02]' : isSelected ? 'border-[var(--yellow)] bg-[var(--yellow)]/10 text-white shadow-lg' : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/[0.08] text-white/80'}"
+      class="group relative flex items-start gap-3.5 p-4 rounded-2xl border transition-all duration-200 min-h-[48px] {isDisabled ? 'opacity-40 cursor-not-allowed border-white/5 bg-white/[0.02]' : isSelected ? 'cursor-pointer border-[var(--yellow)] bg-[var(--yellow)]/10 text-white shadow-lg' : 'cursor-pointer border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/[0.08] text-white/80'}"
     >
       <input
         type="radio"

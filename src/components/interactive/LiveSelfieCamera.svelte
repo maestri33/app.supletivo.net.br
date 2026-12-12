@@ -118,7 +118,7 @@
         <div class="flex-grow border-t border-white/10"></div>
       </div>
 
-      <label class="flex items-center justify-center gap-2.5 min-h-[48px] px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs uppercase tracking-wider cursor-pointer transition active:scale-[0.98]">
+      <label class="flex items-center justify-center gap-2.5 min-h-[48px] px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs uppercase tracking-wider transition active:scale-[0.98] {disabled || opening || capturing || uploadingFile ? 'cursor-not-allowed' : 'cursor-pointer'}">
         <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="17 8 12 3 7 8" />
