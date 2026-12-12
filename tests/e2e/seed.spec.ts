@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Ambiente Inicial", () => {
   test("seed app-supletivo", async ({ page }) => {

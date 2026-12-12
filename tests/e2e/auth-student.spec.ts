@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Autenticação Canônica do Aluno na Raiz (Login Universal)", () => {
   test.beforeEach(async ({ page, context }) => {
@@ -9,6 +9,9 @@ test.describe("Autenticação Canônica do Aluno na Raiz (Login Universal)", () 
         sessionStorage.clear();
       } catch {}
     });
+    await page.route("**/api/v1/auth/refresh", (route) =>
+      route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
+    );
   });
 
   test("shows the formatted phone number and a submit button", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function mockSignedOutBackend(page: Page) {
   await page.route("**/api/v1/auth/**", (route) =>
@@ -9,6 +9,12 @@ async function mockSignedOutBackend(page: Page) {
       status: 400,
       json: { error: "Campo 'refresh_token' é obrigatório.", code: "INVALID_REQUEST" },
     }),
+  );
+  await page.route("**/api/v1/catalog/pricing", (route) =>
+    route.fulfill({ json: { pix: "999.00", promo_pix: "999.00", card: null, promo_card: null, anchor_full: "1615.00" } }),
+  );
+  await page.route("**/api/v1/catalog/contact", (route) =>
+    route.fulfill({ json: { email: "contato@supletivo.net.br", whatsapp_number: null } }),
   );
 }
 
@@ -74,6 +80,9 @@ test.describe("Ambientes e Sub-rotas Canônicas v2 (student + admin)", () => {
           status: "lead",
         },
       }),
+    );
+    await page.route("**/api/v1/checkout", (route) =>
+      route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
     );
     await page.route("**/api/v1/catalog/**", (route) =>
       route.fulfill({ json: { pix: "999.00", promo_pix: "999.00", card: null, promo_card: null } }),

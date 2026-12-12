@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Checkout e completude cadastral (409 PROFILE_INCOMPLETE -> CPF Lookup)", () => {
   test("solicita CPF após 409 PROFILE_INCOMPLETE, consulta /api/v1/auth/cpf/lookup e retenta checkout", async ({

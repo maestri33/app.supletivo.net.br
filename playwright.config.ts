@@ -2,8 +2,21 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Smoke + E2E para o app-supletivo (Next.js 16).
 const PORT = Number(process.env.E2E_PORT ?? 3108);
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
-const backendURL = process.env.E2E_BACKEND_URL ?? "http://127.0.0.1:8001";
+const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL ?? process.env.E2E_BASE_URL;
+const baseURL = externalBaseURL ?? `http://127.0.0.1:${PORT}`;
+// Port 1 is closed, so any call that reaches the backend fails fast.
+const backendURL = process.env.E2E_BACKEND_URL ?? "http://127.0.0.1:1";
+
+if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(backendURL).hostname)) {
+  throw new Error(`E2E_BACKEND_URL must point at this machine, got ${backendURL}.`);
+}
+// A server started outside Playwright keeps URL_BACKEND from wrangler.jsonc, which is the production API.
+if (externalBaseURL && process.env.E2E_EXTERNAL_SERVER_IS_LOCAL !== "1") {
+  throw new Error(
+    `PLAYWRIGHT_BASE_URL/E2E_BASE_URL is set to ${externalBaseURL}. Start that server with ` +
+      "`--var URL_BACKEND:http://127.0.0.1:1` and set E2E_EXTERNAL_SERVER_IS_LOCAL=1, or unset it so Playwright starts its own server.",
+  );
+}
 
 const isWin = process.platform === "win32";
 const wranglerCmd = isWin ? "cmd /c npx wrangler" : "npx wrangler";
@@ -34,7 +47,7 @@ export default defineConfig({
       testMatch: /(smoke|redirects|auth-student|dock-navigation|issue-.*|.*-workflow)\.spec\.ts/,
     },
   ],
-  webServer: (process.env.PLAYWRIGHT_BASE_URL || process.env.E2E_BASE_URL)
+  webServer: externalBaseURL
     ? undefined
     : {
         command: `${wranglerCmd} dev dist/server/entry.mjs --assets dist/client --port ${PORT} --ip 127.0.0.1 -c wrangler.jsonc --var URL_BACKEND:${backendURL}`,
@@ -46,7 +59,8 @@ export default defineConfig({
           URL_BACKEND: backendURL,
         },
         url: baseURL,
-        reuseExistingServer: true,
+        // Never reuse a server already on the port: it may have been started with the production URL_BACKEND.
+        reuseExistingServer: false,
         timeout: 120_000,
       },
 });

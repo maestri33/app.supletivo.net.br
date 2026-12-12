@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function identity(page: Page, role: "client" | "admin", status: string) {
   await page.addInitScript(
@@ -119,6 +119,9 @@ test("admin documents desk fetches private images via /media with Bearer JWT and
 
 test("an enrolled student keeps active navigation and sees only school_records and military_certificate", async ({ page }) => {
   await identity(page, "client", "enrolled");
+  await page.route("**/api/v1/catalog/contact", (route) =>
+    route.fulfill({ json: { email: "contato@supletivo.net.br", whatsapp_number: null } }),
+  );
   await page.route("**/api/v1/student/me", (route) =>
     route.fulfill({
       json: {

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function stubPreEnrolledPendingSiga(
   page: Page,
@@ -144,6 +144,9 @@ test("rota documental /selfie mantém wizard durante pending_siga", async ({ pag
   await stubPreEnrolledPendingSiga(page, "pending_siga");
   await page.route("**/api/v1/student/contract", (route) =>
     route.fulfill({ json: { version: "v2", hash: "fixture-hash", text: "Contrato de teste." } }),
+  );
+  await page.route("**/api/v1/contract/current", (route) =>
+    route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
   );
 
   await page.goto("/student/enrollment/selfie");

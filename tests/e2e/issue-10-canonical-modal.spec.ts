@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Componente Canônico de Modal — Design System (Issue #10)", () => {
   test.beforeEach(async ({ page }) => {

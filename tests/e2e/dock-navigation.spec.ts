@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Navegação Global e Adaptativa v2 (RoleAdaptiveNavDock)", () => {
   test("não deve renderizar a dock flutuante na rota pública de login", async ({ page }) => {

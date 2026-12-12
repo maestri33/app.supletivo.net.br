@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 /**
  * Issue #33: `POST /v1/auth/check` answers with `exists` (not `found`/`roles`/`external_id`).

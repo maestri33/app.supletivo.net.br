@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Recuperação segura de contato em 3 etapas (Issue #1 — v2)", () => {
   test.beforeEach(async ({ page }) => {

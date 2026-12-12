@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 async function openSelfie(page: Page) {
   await page.addInitScript(() => {
@@ -102,6 +102,9 @@ test("student lead keeps logout only in header and InfinitePay button ready", as
   );
   await page.route("**/api/v1/student/payment/current", (route) =>
     route.fulfill({ status: 404, json: { error: "none" } }),
+  );
+  await page.route("**/api/v1/checkout", (route) =>
+    route.fulfill({ status: 502, json: { error: "backend_unavailable" } }),
   );
 
   await page.goto("/student/lead/payment");

@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Route } from "@playwright/test";
+import { test, expect, type Page, type Route } from "./fixtures";
 
 const OTP_PAGE = "/autenticacao/otp?id=u-resend-focus&tel=11987654321";
 
