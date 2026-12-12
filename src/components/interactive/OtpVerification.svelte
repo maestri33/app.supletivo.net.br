@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import {
     loginOtp,
     sendOtp,
@@ -29,6 +29,7 @@
   let errorCode = $state("");
   let isErrorDialogOpen = $state(false);
   let resendCooldown = $state(60);
+  let resendButton = $state<HTMLButtonElement | null>(null);
   let phone = $state("");
   let externalId = $state("");
   let isRecoveryOpen = $state(false);
@@ -157,8 +158,12 @@
       isErrorDialogOpen = false;
       toast.success("Novo código enviado para seu WhatsApp!");
     } catch (err: unknown) {
-      otpInputRef?.focusInput(0);
+      // Move focus only if the user did not move it to another control during the request.
+      const active = document.activeElement;
+      const focusIsFree = !active || active === document.body || active === resendButton;
       if (err instanceof ApiError && err.status === 429) {
+        // The resend button turns into the countdown, so the dialog returns focus to the first digit.
+        if (focusIsFree) otpInputRef?.focusInput(0);
         const retrySec =
           Number(err.extra?.wait_seconds ?? err.extra?.retry_after_s) || 60;
         resendCooldown = retrySec;
@@ -166,6 +171,10 @@
         errorCode = "RATE_LIMITED";
         isErrorDialogOpen = true;
       } else {
+        // Re-enable the resend button before the dialog opens so the dialog returns focus to it.
+        busy = false;
+        await tick();
+        if (focusIsFree) resendButton?.focus();
         errorMessage = "Não foi possível reenviar o código. Tente novamente em instantes.";
         errorCode = "RESEND_FAILED";
         isErrorDialogOpen = true;
@@ -264,6 +273,7 @@
     {:else}
       <button
         type="button"
+        bind:this={resendButton}
         onclick={handleResend}
         disabled={busy}
         class="inline-flex min-h-11 items-center justify-center text-xs font-bold text-yellow hover:underline"
