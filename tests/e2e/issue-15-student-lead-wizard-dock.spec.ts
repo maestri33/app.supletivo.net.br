@@ -63,7 +63,7 @@ test.describe("Pagamento do lead (v2 InfinitePay)", () => {
 
     await page.goto("/student/lead/payment");
     await expect(page.getByText("R$ 999,00", { exact: true })).toBeVisible();
-    await expect(page.getByText(/12x com juros calculados no checkout da InfinitePay/i)).toBeVisible();
+    await expect(page.getByText(/12x, com juros calculados no checkout/i)).toBeVisible();
     await expect(page.getByLabel("CPF do aluno")).toBeVisible();
     await expect(page.getByLabel("E-mail pessoal")).toBeVisible();
     await expect(page.getByText(/12x sem juros|12x de R\$\s*99\b|1\.188,00/i)).toHaveCount(0);

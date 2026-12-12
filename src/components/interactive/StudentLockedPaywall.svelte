@@ -18,7 +18,7 @@
   import { isValidCpf, maskCpf } from "@/lib/cpf";
   import { isEmailFormatValid, isTempEmail, suggestEmail } from "@/lib/email";
   import { formatBRL } from "@/lib/money";
-  import { parsePaymentMethod, PAYMENT_LABEL, type PaymentMethod, type Pricing } from "@/lib/payment";
+  import { hasPromotion, type Pricing } from "@/lib/payment";
   import { getRoleDestination } from "@/lib/roles";
   import { getCheckout, getLogin, saveCheckout, saveLogin } from "@/lib/session";
   import TurnstileWidget from "@/components/interactive/TurnstileWidget.svelte";
@@ -40,7 +40,6 @@
   let contact = $state<InstitutionalContact | null>(null);
   let currentPayment = $state<UnifiedCheckoutResponse | null>(null);
 
-  let selectedMethod = $state<PaymentMethod>("pix");
   let checkoutUrl = $state<string | null>(null);
   let activePaymentId = $state<string | null>(null);
   let paidConfirmed = $state(false);
@@ -56,11 +55,8 @@
   let pollTimer = $state<ReturnType<typeof setTimeout> | null>(null);
 
   const supportHref = $derived(resolveSupportHref(contact));
-  const pixPriceText = $derived.by(() => {
-    if (!pricing) return null;
-    const raw = pricing.promo_pix ?? pricing.pix;
-    return formatBRL(raw);
-  });
+  const pixPriceText = $derived(pricing ? formatBRL(pricing.pix) || null : null);
+  const pixPriceLabel = $derived(hasPromotion(pricing) ? "Valor promocional no Pix" : "Valor no Pix");
   const anchorPriceText = $derived.by(() => {
     if (!pricing?.anchor_full) return null;
     return formatBRL(pricing.anchor_full);
@@ -129,9 +125,6 @@
   onMount(async () => {
     try {
       const url = new URL(window.location.href);
-      const urlMethod = parsePaymentMethod(url.searchParams.get("method"));
-      if (urlMethod) selectedMethod = urlMethod;
-
       const orderNsu = url.searchParams.get("order_nsu")?.trim();
       const transactionNsu = url.searchParams.get("transaction_nsu")?.trim();
       const slug = url.searchParams.get("slug")?.trim();
@@ -288,7 +281,6 @@
         saveCheckout({
           payment_id: res.payment_id,
           checkout_url: res.checkout_url,
-          payment_method: selectedMethod,
         });
       }
 
@@ -380,7 +372,7 @@
     <Card class="p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/15 pb-4">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-white/70">Valor promocional no Pix</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-white/70">{pixPriceLabel}</p>
           <div class="flex items-baseline gap-2.5">
             {#if pixPriceText}
               <span class="text-3xl font-black text-emerald-300">{pixPriceText}</span>
@@ -397,38 +389,8 @@
       </div>
 
       <p class="text-sm text-white/85">
-        Pix à vista ou cartão de crédito em até <strong class="text-white">12x com juros calculados no checkout da InfinitePay</strong>.
+        Você escolhe pagar com Pix à vista ou com cartão de crédito em até <strong class="text-white">12x, com juros calculados no checkout</strong>, na página da InfinitePay.
       </p>
-
-      <div class="grid gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          onclick={() => { selectedMethod = "pix"; }}
-          class={`min-h-12 rounded-xl border p-3.5 text-left transition ${
-            selectedMethod === "pix"
-              ? "border-emerald-400 bg-emerald-500/15 ring-2 ring-emerald-400/30"
-              : "border-white/15 bg-white/5 hover:border-white/30 hover:bg-white/10"
-          }`}
-        >
-          <p class="text-sm font-bold text-white">{PAYMENT_LABEL.pix}</p>
-          <p class="text-xs text-white/75 mt-0.5">
-            {pixPriceText ? `${pixPriceText}, compensação imediata` : "Compensação imediata"}
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onclick={() => { selectedMethod = "card"; }}
-          class={`min-h-12 rounded-xl border p-3.5 text-left transition ${
-            selectedMethod === "card"
-              ? "border-sky-400 bg-sky-500/15 ring-2 ring-sky-400/30"
-              : "border-white/15 bg-white/5 hover:border-white/30 hover:bg-white/10"
-          }`}
-        >
-          <p class="text-sm font-bold text-white">{PAYMENT_LABEL.card}</p>
-          <p class="text-xs text-white/75 mt-0.5">Parcelamento calculado no checkout seguro</p>
-        </button>
-      </div>
 
       {#if needsCpf || needsEmail}
         <form onsubmit={handleProfileSubmit} class="rounded-2xl border border-[#ffc400]/40 bg-[#ffc400]/10 p-4 space-y-4">

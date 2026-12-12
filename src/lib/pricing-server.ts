@@ -9,18 +9,14 @@ export async function getPricing(runtimeEnv?: { URL_BACKEND?: string }): Promise
     import.meta.env.URL_BACKEND ??
     "https://api.supletivo.net.br";
 
-  const fallback: Pricing = {
-    pix: "999.00",
-    card: null,
-  };
-
   try {
-    const { response: res, data } = await fetchJsonWithDeadline<
-      Pricing & { promo_pix?: string | null; promo_card?: Pricing["card"] | null }
-    >(`${backendUrl}/v1/catalog/pricing`, { cache: "no-store" });
-    if (!res.ok || !data) return fallback;
+    const { response: res, data } = await fetchJsonWithDeadline<Pricing>(
+      `${backendUrl}/v1/catalog/pricing`,
+      { cache: "no-store" },
+    );
+    if (!res.ok || !data) return null;
     return normalizeCatalogPricing(data);
   } catch {
-    return fallback;
+    return null;
   }
 }
