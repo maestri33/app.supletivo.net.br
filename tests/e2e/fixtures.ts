@@ -1,30 +1,33 @@
 import { test as base, expect } from "@playwright/test";
+import { isAppBackendCall, isProductionApi } from "./hermetic-policy";
 
 export * from "@playwright/test";
 
-// Same body the app's /api proxy returns when the backend is unreachable.
+// The body the app's /api proxy returns when the backend is unreachable. Unmocked /media calls get it too.
 const UNMOCKED_RESPONSE = {
   status: 502,
   json: { error: "backend_unavailable", message: "Serviço temporariamente indisponível. Tente novamente em instantes." },
 };
 
 /**
- * Keeps every browser request away from a real backend.
- * Calls to /api/v1 and /media that a test did not mock get a fixed 502 and fail the test.
- * Any request to the production API host is aborted and fails the test.
+ * Runs in every test that uses the default browser context.
+ * Calls to /api/v1 and /media on the app's origin that the test did not mock get a fixed 502 and fail the test.
+ * Any request to the production API host fails the test, even when a page mock answers it.
+ * When no mock answers it, it is aborted before it leaves the browser.
  */
 export const test = base.extend<{ hermeticApi: void }>({
   hermeticApi: [
-    async ({ context }, use) => {
+    async ({ context, baseURL }, use) => {
+      const appOrigin = new URL(baseURL!).origin;
       const unmocked: string[] = [];
       const production: string[] = [];
 
-      await context.route(/^https?:\/\/api\.supletivo\.net\.br\//, (route) => {
-        production.push(`${route.request().method()} ${route.request().url()}`);
-        return route.abort("blockedbyclient");
+      context.on("request", (request) => {
+        if (isProductionApi(new URL(request.url()))) production.push(`${request.method()} ${request.url()}`);
       });
+      await context.route(isProductionApi, (route) => route.abort("blockedbyclient"));
       await context.route(
-        (url) => /^\/(api\/v1|media)\//.test(url.pathname) && url.hostname !== "api.supletivo.net.br",
+        (url) => isAppBackendCall(url, appOrigin),
         (route) => {
           const url = new URL(route.request().url());
           unmocked.push(`${route.request().method()} ${url.pathname}`);

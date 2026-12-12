@@ -74,6 +74,12 @@ test.describe("Módulo Administrativo Unificado (/admin/*)", () => {
     await page.route("**/api/v1/catalog/contact", (route) =>
       route.fulfill({ json: { email: "contato@supletivo.net.br", whatsapp_number: null } }),
     );
+    for (const path of ["payments/summary", "students", "payments"]) {
+      await page.route(
+        (url) => url.pathname === `/api/v1/admin/${path}`,
+        (route) => route.fulfill({ status: 403, json: { error: "forbidden" } }),
+      );
+    }
 
     await page.goto("/admin/dashboard");
     await expect(page).toHaveURL(/\/student\/active\/dashboard$/);

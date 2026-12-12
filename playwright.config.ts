@@ -1,16 +1,20 @@
 import { defineConfig, devices } from "@playwright/test";
+import { isLoopbackHttpUrl } from "./tests/e2e/hermetic-policy";
 
-// Smoke + E2E para o app-supletivo (Next.js 16).
+// Smoke + E2E para o app-supletivo (Astro).
 const PORT = Number(process.env.E2E_PORT ?? 3108);
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL ?? process.env.E2E_BASE_URL;
 const baseURL = externalBaseURL ?? `http://127.0.0.1:${PORT}`;
 // Port 1 is closed, so any call that reaches the backend fails fast.
 const backendURL = process.env.E2E_BACKEND_URL ?? "http://127.0.0.1:1";
 
-if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(backendURL).hostname)) {
-  throw new Error(`E2E_BACKEND_URL must point at this machine, got ${backendURL}.`);
+for (const name of ["PLAYWRIGHT_BASE_URL", "E2E_BASE_URL", "E2E_BACKEND_URL"]) {
+  const value = process.env[name];
+  if (value !== undefined && !isLoopbackHttpUrl(value)) {
+    throw new Error(`${name} must be an http(s) URL on this machine, got ${value}.`);
+  }
 }
-// A server started outside Playwright keeps URL_BACKEND from wrangler.jsonc, which is the production API.
+// A server started outside Playwright without `--var URL_BACKEND:...` uses the production API from wrangler.jsonc.
 if (externalBaseURL && process.env.E2E_EXTERNAL_SERVER_IS_LOCAL !== "1") {
   throw new Error(
     `PLAYWRIGHT_BASE_URL/E2E_BASE_URL is set to ${externalBaseURL}. Start that server with ` +
